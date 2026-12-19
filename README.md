@@ -1,2 +1,61 @@
 # pz-server-tools
-Project Zomboid server tools
+
+Tools for **The Pit**, a Project Zomboid (Build 42.23) server hosted on IndifferentBroccoli.
+Everything here is free: a tiny server mod plus a GitHub Actions job (free for public repos).
+No passwords or webhook URLs live in this repo; they are stored as GitHub secrets.
+
+## Live Discord status card
+
+```
+PZ server ──(ThePitStatus mod writes Lua/thepit_status.json every minute)
+     │
+     └─ SFTP ◄── GitHub Actions (every ~5 min) ──► Discord webhook edits one message in #server-info
+```
+
+The card shows online/offline, in-game date and time, day number, players online and weather.
+"Offline" means the file hasn't been updated for 10 minutes.
+
+### 1. The mod (`mods/ThePitStatus`)
+
+Server-side only. Once a real minute it overwrites `thepit_status.json` in the server's
+`Lua` folder (on IndifferentBroccoli: `/server-data/Lua/thepit_status.json`). It never posts to chat.
+
+Because every mod in `Mods=` must also exist for players, it's published to the Steam Workshop:
+
+1. Copy the `mods/ThePitStatus` folder to `%UserProfile%\Zomboid\Workshop\ThePitStatus`.
+2. In the game's main menu: **Workshop → Create and update items**, pick ThePitStatus, upload
+   (visibility *Unlisted* is fine; players download it automatically on join).
+3. Add the new Workshop ID to `WorkshopItems=` and `ThePitStatus` to `Mods=` (IB Mods tab), restart.
+4. Check over SFTP or the IB File Manager that `/server-data/Lua/thepit_status.json` appears within a minute.
+   If it lands somewhere else, set the repo variable `STATUS_PATH` to the real path.
+
+### 2. Discord webhook
+
+In Discord: **#server-info → Edit Channel → Integrations → Webhooks → New Webhook**, name it
+"Server Status", copy the URL.
+
+### 3. Repo secrets
+
+GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**:
+
+| Secret | Value |
+|---|---|
+| `SFTP_HOST` | server IP |
+| `SFTP_PORT` | `22` |
+| `SFTP_USER` | IB server id (SFTP username) |
+| `SFTP_PASSWORD` | SFTP password from the IB panel |
+| `DISCORD_WEBHOOK` | the webhook URL |
+
+Optional variable (Variables tab): `STATUS_PATH` if the file isn't at `/server-data/Lua/thepit_status.json`.
+
+### 4. First run
+
+**Actions → Discord status card → Run workflow.** The first run posts the card and saves its
+message id to `status-card/state.json`; later runs edit that same message. Pin the card in Discord.
+To start over with a new card, delete `status-card/state.json`.
+
+### Notes
+
+- GitHub's 5-minute schedule can lag by a few minutes at busy times.
+- GitHub pauses schedules after 60 days of no repo activity; a weekly keep-alive job re-enables
+  the workflow so that never happens.
