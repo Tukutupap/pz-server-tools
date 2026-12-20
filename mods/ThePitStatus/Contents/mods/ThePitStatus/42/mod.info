@@ -1,6 +1,6 @@
 name=The Pit Status
 id=ThePitStatus
 description=Server-side only. Writes the in-game date, time and player count to Zomboid/Lua/thepit_status.json once a minute, for the Discord status card. Never posts to chat.
-modversion=1.0
+modversion=1.1
 versionMin=42.23
 poster=poster.png

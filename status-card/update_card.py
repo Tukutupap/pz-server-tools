@@ -68,6 +68,9 @@ def build_embed(data, mtime, steam=None):
             {"name": "☠️ Day", "value": str(data.get("daysSurvived", "?")), "inline": True},
             {"name": "👥 Players", "value": f"{data.get('players', 0)} / {data.get('maxPlayers') or '?'}", "inline": True},
         ]
+        if "adminsOnline" in data:
+            admins = data["adminsOnline"] if fresh else 0
+            fields.append({"name": "🛡️ Admin", "value": "Online" if admins else "None online", "inline": True})
         weather = "🌧️ Raining" if data.get("raining") else "☀️ Dry"
         if data.get("tempC"):
             weather += f", {data['tempC']:.0f}°C / {data['tempC'] * 9 / 5 + 32:.0f}°F"

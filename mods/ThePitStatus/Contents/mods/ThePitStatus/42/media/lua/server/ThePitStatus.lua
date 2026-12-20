@@ -1,4 +1,4 @@
--- The Pit Status: writes a tiny JSON file with the game clock and player count.
+-- The Pit Status: writes a tiny JSON file with the game clock, player count and whether staff are online.
 -- Server-side only. Never sends anything to chat.
 -- Output: <server data dir>/Lua/thepit_status.json  (on IndifferentBroccoli: /server-data/Lua/)
 
@@ -20,6 +20,32 @@ local function safe(fn, default)
     return default
 end
 
+-- Staff = anyone whose access level / role is above a normal player.
+-- 42.x moved from access levels to roles, so try both.
+local STAFF = { admin = true, moderator = true, overseer = true, gm = true, observer = true }
+
+local function isStaff(p)
+    local lvl = safe(function() return p:getAccessLevel() end, nil)
+    if type(lvl) == "string" and STAFF[string.lower(lvl)] then return true end
+    local role = safe(function()
+        local r = p:getRole()
+        return r and r:getName()
+    end, nil)
+    if type(role) == "string" and STAFF[string.lower(role)] then return true end
+    return false
+end
+
+local function countStaff()
+    local list = getOnlinePlayers()
+    if not list then return 0 end
+    local n = 0
+    for i = 0, list:size() - 1 do
+        local p = list:get(i)
+        if p and safe(function() return isStaff(p) end, false) then n = n + 1 end
+    end
+    return n
+end
+
 local function writeStatus()
     local gt = getGameTime()
     if not gt then return end
@@ -35,6 +61,7 @@ local function writeStatus()
         local list = getOnlinePlayers()
         return list and list:size() or 0
     end, 0)
+    local admins = safe(countStaff, 0)
     local maxPlayers = safe(function() return getServerOptions():getMaxPlayers() end, 0)
 
     local raining = safe(function() return RainManager.isRaining() end, false)
@@ -50,6 +77,7 @@ local function writeStatus()
         '"daysSurvived":' .. daysSurvived,
         '"players":' .. players,
         '"maxPlayers":' .. maxPlayers,
+        '"adminsOnline":' .. admins,
         '"raining":' .. tostring(raining == true),
         '"season":' .. q(season),
         '"writtenAtMs":' .. tostring(safe(function() return getTimestampMs() end, 0)),
