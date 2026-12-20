@@ -120,6 +120,8 @@ def main():
         print(f"Could not read status file: {err}", file=sys.stderr)
 
     steam = query_steam()
+    age = int(time.time()) - mtime if data is not None else None
+    print(f"file age={age}s players(file)={data and data.get('players')} steam={steam}")
     payload = {"embeds": [build_embed(data, mtime, steam)], "allowed_mentions": {"parse": []}}
     state = load_state()
     msg_id = os.environ.get("DISCORD_MESSAGE_ID") or state.get("message_id")
