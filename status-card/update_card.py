@@ -54,8 +54,10 @@ def build_embed(data, mtime, steam=None):
     fresh = data is not None and (now - mtime) < STALE_AFTER_S
     # The world pauses when nobody is online, so the file can go quiet while the server is up.
     online = fresh or steam is not None
-    if data is not None and steam is not None:
-        data = dict(data, players=steam[0], maxPlayers=steam[1] or data.get("maxPlayers"))
+    # Steam's player count for PZ is unreliable (reports 0 with people online),
+    # so trust the mod's own count and use Steam only to tell "paused" from "down".
+    if data is not None and not fresh:
+        data = dict(data, players=0)
     fields = []
     if online:
         h, m = data.get("hour", 0), data.get("minute", 0)
