@@ -7,7 +7,7 @@ No passwords or webhook URLs live in this repo; they are stored as GitHub secret
 ## Live Discord status card
 
 ```
-PZ server ──(ThePitStatus mod writes Lua/thepit_status.json every minute)
+PZ server ──(ThePitStatus mod writes mod_storage/thepitstatus/thepit_status.json)
      │
      └─ SFTP ◄── GitHub Actions (every ~5 min) ──► Discord webhook edits one message in #server-info
 ```
@@ -18,7 +18,7 @@ The card shows online/offline, in-game date and time, day number, players online
 ### 1. The mod (`mods/ThePitStatus`)
 
 Server-side only. Once a real minute it overwrites `thepit_status.json` in the server's
-`Lua` folder (on IndifferentBroccoli: `/server-data/Lua/thepit_status.json`). It never posts to chat.
+mod storage folder (on IndifferentBroccoli: `/server-data/mod_storage/thepitstatus/thepit_status.json`; 42.23 redirects getFileWriter there). It never posts to chat.
 
 Because every mod in `Mods=` must also exist for players, it's published to the Steam Workshop:
 
@@ -26,7 +26,7 @@ Because every mod in `Mods=` must also exist for players, it's published to the 
 2. In the game's main menu: **Workshop → Create and update items**, pick ThePitStatus, upload
    (visibility *Unlisted* is fine; players download it automatically on join).
 3. Add the new Workshop ID to `WorkshopItems=` and `ThePitStatus` to `Mods=` (IB Mods tab), restart.
-4. Check over SFTP or the IB File Manager that `/server-data/Lua/thepit_status.json` appears within a minute.
+4. Check over SFTP or the IB File Manager that `/server-data/mod_storage/thepitstatus/thepit_status.json` appears within a minute.
    If it lands somewhere else, set the repo variable `STATUS_PATH` to the real path.
 
 ### 2. Discord webhook
@@ -46,7 +46,7 @@ GitHub repo → **Settings → Secrets and variables → Actions → New reposit
 | `SFTP_PASSWORD` | SFTP password from the IB panel |
 | `DISCORD_WEBHOOK` | the webhook URL |
 
-Optional variable (Variables tab): `STATUS_PATH` if the file isn't at `/server-data/Lua/thepit_status.json`.
+Optional variables (Variables tab): `STATUS_PATH` (default `/server-data/mod_storage/thepitstatus/thepit_status.json`), `GAME_PORT` (default `26990`).
 
 ### 4. First run
 

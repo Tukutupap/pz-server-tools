@@ -2,7 +2,8 @@
 
 Env (from GitHub secrets/vars):
   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD  - IndifferentBroccoli SFTP login
-  STATUS_PATH       - path of the status file (default /server-data/Lua/thepit_status.json)
+  STATUS_PATH       - path of the status file (default /server-data/mod_storage/thepitstatus/thepit_status.json)
+  GAME_PORT         - game port for the Steam query (default 26990); used to tell "online but paused" from "down"
   DISCORD_WEBHOOK   - webhook URL for #server-info
   STATE_FILE        - where the Discord message id is kept (committed to the repo)
 """
@@ -11,6 +12,7 @@ import os
 import sys
 import time
 
+import a2s
 import paramiko
 import requests
 
@@ -23,7 +25,7 @@ STATE_FILE = os.environ.get("STATE_FILE", "status-card/state.json")
 def read_status():
     host = os.environ["SFTP_HOST"]
     port = int(os.environ.get("SFTP_PORT") or 22)
-    path = os.environ.get("STATUS_PATH") or "/server-data/Lua/thepit_status.json"
+    path = os.environ.get("STATUS_PATH") or "/server-data/mod_storage/thepitstatus/thepit_status.json"
     transport = paramiko.Transport((host, port))
     try:
         transport.connect(username=os.environ["SFTP_USER"], password=os.environ["SFTP_PASSWORD"])
@@ -36,9 +38,24 @@ def read_status():
         transport.close()
 
 
-def build_embed(data, mtime, error=None):
+def query_steam():
+    """Ask the game server directly (Steam A2S over UDP). Returns (players, max) or None."""
+    port = int(os.environ.get("GAME_PORT") or 26990)
+    try:
+        info = a2s.info((os.environ["SFTP_HOST"], port), timeout=5)
+        return info.player_count, info.max_players
+    except Exception as e:
+        print(f"Steam query failed: {type(e).__name__}", file=sys.stderr)
+        return None
+
+
+def build_embed(data, mtime, steam=None):
     now = int(time.time())
-    online = data is not None and (now - mtime) < STALE_AFTER_S
+    fresh = data is not None and (now - mtime) < STALE_AFTER_S
+    # The world pauses when nobody is online, so the file can go quiet while the server is up.
+    online = fresh or steam is not None
+    if data is not None and steam is not None:
+        data = dict(data, players=steam[0], maxPlayers=steam[1] or data.get("maxPlayers"))
     fields = []
     if online:
         h, m = data.get("hour", 0), data.get("minute", 0)
@@ -52,13 +69,15 @@ def build_embed(data, mtime, error=None):
             {"name": "👥 Players", "value": f"{data.get('players', 0)} / {data.get('maxPlayers') or '?'}", "inline": True},
         ]
         weather = "🌧️ Raining" if data.get("raining") else "☀️ Dry"
-        if "tempC" in data:
+        if data.get("tempC"):
             weather += f", {data['tempC']:.0f}°C / {data['tempC'] * 9 / 5 + 32:.0f}°F"
         season = data.get("season")
         if season:
             weather += f" ({season})"
         fields.append({"name": "🌦️ Weather", "value": weather, "inline": True})
         status = "🟢 **Online**"
+        if not fresh and not data.get("players"):
+            status += " · world paused until someone joins"
         color = 0x2ECC71
     else:
         status = "🔴 **Offline** or restarting"
@@ -97,7 +116,8 @@ def main():
         err = f"{type(e).__name__}"
         print(f"Could not read status file: {err}", file=sys.stderr)
 
-    payload = {"embeds": [build_embed(data, mtime, err)], "allowed_mentions": {"parse": []}}
+    steam = query_steam()
+    payload = {"embeds": [build_embed(data, mtime, steam)], "allowed_mentions": {"parse": []}}
     state = load_state()
     msg_id = os.environ.get("DISCORD_MESSAGE_ID") or state.get("message_id")
 

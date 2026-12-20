@@ -35,6 +35,7 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           STATUS_PATH: ${{ vars.STATUS_PATH }}
+          GAME_PORT: ${{ vars.GAME_PORT }}
         run: python status-card/update_card.py
       - name: Save new message id
         run: |
