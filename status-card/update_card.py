@@ -111,11 +111,11 @@ def build_embed(data, mtime, steam=None):
 def channel_name(online, data, style):
     """Discord text channel names: lowercase, no spaces (Discord turns spaces into -).
 
-    📡┃server-status┃🟢（3∕16）  people on, world running
-    📡┃server-status┃🟡         server up, nobody on, world paused
-    📡┃server-status┃🔴         down or restarting
+    📡┃status┃🟢（3∕16）  people on, world running
+    📡┃status┃🟡         server up, nobody on, world paused
+    📡┃status┃🔴         down or restarting
     """
-    base = "📡┃server-status┃"
+    base = "📡┃status┃"
     if not online:
         return base + "🔴"
     players = (data or {}).get("players", 0)
