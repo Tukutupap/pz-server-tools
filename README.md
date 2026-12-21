@@ -102,5 +102,5 @@ messages, the next run deletes the rest and posts the list again.
 It reads the mod's own `auto_backup.txt` over SFTP (only the leaderboard lines) and needs no server change.
 Weeks where nobody has completed a challenge are skipped. Player names are never logged or saved here.
 
-It uses the same SFTP secrets as the status card, plus one more: `DISCORD_EVENTS_WEBHOOK`, the webhook URL
-of the channel that should get the post. To post right away: **Actions → Weekly challenge leaderboard → Run workflow**.
+It needs no new secrets: it uses the status card's SFTP secrets and posts as PitBot with `DISCORD_BOT_TOKEN`.
+It posts in #events unless the variable `EVENTS_CHANNEL_ID` says otherwise. To post right away: **Actions → Weekly challenge leaderboard → Run workflow**.

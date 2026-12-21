@@ -33,7 +33,8 @@ jobs:
           SFTP_PORT: ${{ secrets.SFTP_PORT }}
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-          DISCORD_EVENTS_WEBHOOK: ${{ secrets.DISCORD_EVENTS_WEBHOOK }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          EVENTS_CHANNEL_ID: ${{ vars.EVENTS_CHANNEL_ID }}
           LEADERBOARD_PATH: ${{ vars.LEADERBOARD_PATH }}
         run: python leaderboard/post_leaderboard.py
 

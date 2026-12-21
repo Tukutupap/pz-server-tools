@@ -2,14 +2,15 @@
 
 The Dynamic Challenges mod keeps its data in auto_backup.txt on the server and rewrites it
 within about 5 minutes of anyone completing a challenge. This job reads only the
-GLOBAL.leaderboard.* lines over SFTP and posts the top players through a webhook.
+GLOBAL.leaderboard.* lines over SFTP and posts the top players as PitBot.
 
 This repo and its logs are public, so player names are never printed, stored or committed.
 
 Env (GitHub secrets/vars):
   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD - IndifferentBroccoli SFTP login (same as the status card)
-  DISCORD_EVENTS_WEBHOOK - webhook URL of the channel that gets the post
-  LEADERBOARD_PATH       - optional path of auto_backup.txt
+  DISCORD_BOT_TOKEN - PitBot's token (same as the status channel name)
+  EVENTS_CHANNEL_ID - optional: channel that gets the post (default #events)
+  LEADERBOARD_PATH  - optional: path of auto_backup.txt
 """
 import os
 import re
@@ -21,6 +22,7 @@ import requests
 
 DEFAULT_PATH = ("/server-data/mod_storage/obnoxdynamicchallengesb42/"
                 "DailyChallengeSystem/pzserver/auto_backup.txt")
+DEFAULT_CHANNEL = "1047644814189019207"  # #events
 PREFIX = "GLOBAL.leaderboard."
 TOP = 5
 COLOR = 0xF1C40F
@@ -151,15 +153,22 @@ def main():
     if not any(boards.values()):
         print("::notice::Nobody has completed a challenge yet, nothing to post")
         return
-    webhook = os.environ.get("DISCORD_EVENTS_WEBHOOK", "").strip().rstrip("/")
-    if not webhook:
-        print("::error::Secret DISCORD_EVENTS_WEBHOOK is not set")
+    token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
+    if not token:
+        print("::error::Secret DISCORD_BOT_TOKEN is not set")
         sys.exit(1)
+    channel = os.environ.get("EVENTS_CHANNEL_ID") or DEFAULT_CHANNEL
     try:
-        r = requests.post(webhook, json={"embeds": [build_embed(boards)], "allowed_mentions": {"parse": []}},
+        r = requests.post(f"https://discord.com/api/v10/channels/{channel}/messages",
+                          headers={"Authorization": f"Bot {token}",
+                                   "User-Agent": "DiscordBot (https://github.com/Tukutupap/pz-server-tools, 1.0)"},
+                          json={"embeds": [build_embed(boards)], "allowed_mentions": {"parse": []}},
                           timeout=20)
-    except requests.RequestException as e:  # the message would include the webhook URL
+    except requests.RequestException as e:
         print(f"Discord post failed: {type(e).__name__}", file=sys.stderr)
+        sys.exit(1)
+    if r.status_code == 403:
+        print("::error::PitBot needs View Channel, Send Messages and Embed Links in the events channel")
         sys.exit(1)
     if not r.ok:
         print(f"Discord post failed: HTTP {r.status_code}", file=sys.stderr)
