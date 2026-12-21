@@ -30,6 +30,18 @@ MSG_LIMIT = 5800  # Discord allows 6000 characters of embeds per message
 
 
 def read_workshop_ids():
+    """Read the ini, retrying a few times: the SFTP server drops connections while it restarts."""
+    for attempt in range(4):
+        try:
+            return _read_workshop_ids()
+        except (paramiko.SSHException, OSError, EOFError) as e:
+            if attempt == 3:
+                raise
+            print(f"SFTP attempt {attempt + 1} failed ({type(e).__name__}), retrying", file=sys.stderr)
+            time.sleep(15 * (attempt + 1))
+
+
+def _read_workshop_ids():
     host = os.environ["SFTP_HOST"]
     port = int(os.environ.get("SFTP_PORT") or 22)
     path = os.environ.get("INI_PATH") or "/server-data/Server/pzserver.ini"
@@ -174,6 +186,10 @@ def main():
     exclude = {x.strip() for x in (os.environ.get("EXCLUDE_IDS") or "3859963029").split(",") if x.strip()}
     try:
         ids = [x for x in read_workshop_ids() if x not in exclude]
+    except (paramiko.SSHException, OSError, EOFError) as e:
+        # Server unreachable (restart, host hiccup): not worth a failure email, the next run retries.
+        print(f"::warning::Server unreachable, skipping this run: {type(e).__name__}")
+        return
     except Exception as e:  # don't print details: keep the ini out of public logs
         print(f"Could not read the server ini: {type(e).__name__}", file=sys.stderr)
         sys.exit(1)

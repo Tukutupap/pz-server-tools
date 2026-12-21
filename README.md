@@ -63,7 +63,7 @@ To start over with a new card, delete `status-card/state.json`.
 ## Discord mod list
 
 `mod-list/update_mod_list.py` keeps a read-only **#mod-list** channel in sync with the server.
-Every 30 minutes it reads the `WorkshopItems=` line of `pzserver.ini` over SFTP (nothing else
+Once a day (5:41 AM New York) it reads the `WorkshopItems=` line of `pzserver.ini` over SFTP (nothing else
 from the file is used or logged), looks up each mod's title and tags on Steam, and edits the
 channel's messages: a header plus sections (Vehicles, Weapons, Clothing...) with Steam links.
 It only touches Discord when the list actually changed.

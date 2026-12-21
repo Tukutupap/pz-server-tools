@@ -2,7 +2,7 @@ name: Discord mod list
 
 on:
   schedule:
-    - cron: "11,41 * * * *"  # every 30 min; only edits Discord when the list changed
+    - cron: "41 10 * * *"    # once a day, 5:41 AM New York; only edits Discord when the list changed
     - cron: "29 3 * * 1"     # weekly keep-alive
   workflow_dispatch:
     inputs:
@@ -23,7 +23,7 @@ jobs:
   update:
     if: github.event.schedule != '29 3 * * 1'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
