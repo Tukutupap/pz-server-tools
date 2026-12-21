@@ -103,7 +103,6 @@ def clean(title):
 
 
 FIELD_MAX = 1024  # Discord embed field value limit
-BLANK = "\u200b"  # zero-width name, so extra fields read as a continuation
 
 
 def chunks(lines, limit):
@@ -126,11 +125,11 @@ def embed_size(embed):
 
 def section_embeds(name, lines):
     """One box per section. A section too long for one description (4096) spills into
-    untitled fields of the same embed; only one too big for a whole message gets split."""
+    '(cont.)' fields of the same embed; only one too big for a whole message gets split."""
     title = f"{name} ({len(lines)})"
     desc, *rest = chunks(lines, MAX_DESC)
     embed = {"title": title, "description": desc, "color": COLOR}
-    fields = [{"name": BLANK, "value": v} for v in chunks("\n".join(rest).split("\n"), FIELD_MAX)] if rest else []
+    fields = [{"name": f"{name} (cont.)", "value": v} for v in chunks("\n".join(rest).split("\n"), FIELD_MAX)] if rest else []
     embed["fields"] = fields
     if embed_size(embed) <= MSG_LIMIT - 100 and len(fields) <= 25:
         if not fields:
