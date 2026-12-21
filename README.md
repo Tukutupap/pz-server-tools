@@ -59,3 +59,23 @@ To start over with a new card, delete `status-card/state.json`.
 - GitHub's 5-minute schedule can lag by a few minutes at busy times.
 - GitHub pauses schedules after 60 days of no repo activity; a weekly keep-alive job re-enables
   the workflow so that never happens.
+
+## Discord mod list
+
+`mod-list/update_mod_list.py` keeps a read-only **#mod-list** channel in sync with the server.
+Every 30 minutes it reads the `WorkshopItems=` line of `pzserver.ini` over SFTP (nothing else
+from the file is used or logged), looks up each mod's title and tags on Steam, and edits the
+channel's messages: a header plus sections (Vehicles, Weapons, Clothing...) with Steam links.
+It only touches Discord when the list actually changed.
+
+Setup:
+
+1. Discord: **#mod-list → Edit Channel → Integrations → Webhooks → New Webhook**, name it "Mod List", copy the URL.
+2. GitHub: add the secret `DISCORD_MODLIST_WEBHOOK` with that URL. The SFTP secrets are shared with the status card.
+3. **Actions → Discord mod list → Run workflow.** The first run posts the list and saves the message ids
+   (and a hash of the content, no mod names) to `mod-list/state.json`.
+
+Optional variables: `INI_PATH` (default `/server-data/Server/pzserver.ini`), `EXCLUDE_IDS`
+(comma list of Workshop IDs to hide; default `3859963029`, the ThePitStatus helper mod).
+Use **Run workflow** with *force* ticked to re-send the list. If someone deletes one of the
+messages, the next run deletes the rest and posts the list again.
