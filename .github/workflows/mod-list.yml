@@ -1,0 +1,62 @@
+name: Discord mod list
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"  # every 30 min; only edits Discord when the list changed
+    - cron: "29 3 * * 1"     # weekly keep-alive
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Re-send the list even if nothing changed"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # to save the Discord message ids
+  actions: write    # keep-alive: re-enable this workflow so GitHub never pauses it
+
+concurrency:
+  group: mod-list
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.event.schedule != '29 3 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: mod-list/requirements.txt
+      - run: pip install -r mod-list/requirements.txt
+      - name: Update mod list
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          DISCORD_MODLIST_WEBHOOK: ${{ secrets.DISCORD_MODLIST_WEBHOOK }}
+          INI_PATH: ${{ vars.INI_PATH }}
+          EXCLUDE_IDS: ${{ vars.EXCLUDE_IDS }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: python mod-list/update_mod_list.py
+      - name: Save message ids
+        run: |
+          if [ -n "$(git status --porcelain mod-list/state.json)" ]; then
+            git config user.name "mod-list-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add mod-list/state.json
+            git commit -m "Save Discord mod list state"
+            git pull --rebase -q && git push
+          fi
+
+  keepalive:
+    if: github.event.schedule == '29 3 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/mod-list.yml/enable"
