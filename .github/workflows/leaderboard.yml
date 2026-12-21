@@ -1,0 +1,46 @@
+name: Weekly challenge leaderboard
+
+on:
+  schedule:
+    - cron: "7 23 * * 0"    # Sundays, 6:07 PM New York (7:07 PM in summer)
+    - cron: "53 3 * * 1"    # weekly keep-alive
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write    # keep-alive: re-enable this workflow so GitHub never pauses it
+
+concurrency:
+  group: leaderboard
+  cancel-in-progress: false
+
+jobs:
+  post:
+    if: github.event.schedule != '53 3 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: leaderboard/requirements.txt
+      - run: pip install -r leaderboard/requirements.txt
+      - name: Post leaderboard
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          DISCORD_EVENTS_WEBHOOK: ${{ secrets.DISCORD_EVENTS_WEBHOOK }}
+          LEADERBOARD_PATH: ${{ vars.LEADERBOARD_PATH }}
+        run: python leaderboard/post_leaderboard.py
+
+  keepalive:
+    if: github.event.schedule == '53 3 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/leaderboard.yml/enable"

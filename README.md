@@ -95,3 +95,12 @@ Optional variables: `INI_PATH` (default `/server-data/Server/pzserver.ini`), `EX
 (comma list of Workshop IDs to hide; default `3859963029`, the ThePitStatus helper mod).
 Use **Run workflow** with *force* ticked to re-send the list. If someone deletes one of the
 messages, the next run deletes the rest and posts the list again.
+
+## Weekly challenge leaderboard
+
+`leaderboard/post_leaderboard.py` posts the Dynamic Challenges standings to Discord every Sunday evening.
+It reads the mod's own `auto_backup.txt` over SFTP (only the leaderboard lines) and needs no server change.
+Weeks where nobody has completed a challenge are skipped. Player names are never logged or saved here.
+
+It uses the same SFTP secrets as the status card, plus one more: `DISCORD_EVENTS_WEBHOOK`, the webhook URL
+of the channel that should get the post. To post right away: **Actions → Weekly challenge leaderboard → Run workflow**.
