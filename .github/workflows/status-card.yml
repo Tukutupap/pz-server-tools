@@ -34,6 +34,9 @@ jobs:
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          STATUS_CHANNEL_ID: ${{ vars.STATUS_CHANNEL_ID }}
+          CHANNEL_NAME_STYLE: ${{ vars.CHANNEL_NAME_STYLE }}
           STATUS_PATH: ${{ vars.STATUS_PATH }}
           GAME_PORT: ${{ vars.GAME_PORT }}
         run: python status-card/update_card.py

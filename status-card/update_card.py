@@ -6,9 +6,13 @@ Env (from GitHub secrets/vars):
   GAME_PORT         - game port for the Steam query (default 26990); used to tell "online but paused" from "down"
   DISCORD_WEBHOOK   - webhook URL for #server-info
   STATE_FILE        - where the Discord message id is kept (committed to the repo)
+  DISCORD_BOT_TOKEN - optional: bot token with Manage Channels on the status channel
+  STATUS_CHANNEL_ID - optional: channel whose name shows the live status
+  CHANNEL_NAME_STYLE - players (default) | status | day
 """
 import json
 import os
+import re
 import sys
 import time
 
@@ -49,15 +53,21 @@ def query_steam():
         return None
 
 
-def build_embed(data, mtime, steam=None):
-    now = int(time.time())
-    fresh = data is not None and (now - mtime) < STALE_AFTER_S
+def summarize(data, mtime, steam=None):
+    """Return (online, fresh, data) with players zeroed when the file is stale."""
+    fresh = data is not None and (int(time.time()) - mtime) < STALE_AFTER_S
     # The world pauses when nobody is online, so the file can go quiet while the server is up.
     online = fresh or steam is not None
     # Steam's player count for PZ is unreliable (reports 0 with people online),
     # so trust the mod's own count and use Steam only to tell "paused" from "down".
     if data is not None and not fresh:
         data = dict(data, players=0)
+    return online, fresh, data
+
+
+def build_embed(data, mtime, steam=None):
+    now = int(time.time())
+    online, fresh, data = summarize(data, mtime, steam)
     fields = []
     if online:
         h, m = data.get("hour", 0), data.get("minute", 0)
@@ -80,10 +90,10 @@ def build_embed(data, mtime, steam=None):
         if season:
             weather += f" ({season})"
         fields.append({"name": "🌦️ Weather", "value": weather, "inline": True})
-        status = "🟢 **Online**"
-        if not fresh and not data.get("players"):
-            status += " · world paused until someone joins"
-        color = 0x2ECC71
+        if data.get("players"):
+            status, color = "🟢 **Online**", 0x2ECC71
+        else:
+            status, color = "🟡 **Paused** · server is up, world waits until someone joins", 0xF1C40F
     else:
         status = "🔴 **Offline** or restarting"
         if data is not None:
@@ -96,6 +106,68 @@ def build_embed(data, mtime, steam=None):
         "fields": fields,
         "footer": {"text": "Refreshes about every 5 minutes"},
     }
+
+
+def channel_name(online, data, style):
+    """Discord text channel names: lowercase, no spaces (Discord turns spaces into -).
+
+    📡┃status┃🟢（3∕16）  people on, world running
+    📡┃status┃🟡         server up, nobody on, world paused
+    📡┃status┃🔴         down or restarting
+    """
+    base = "📡┃status┃"
+    if not online:
+        return base + "🔴"
+    players = (data or {}).get("players", 0)
+    if not players:
+        return base + "🟡"
+    if style == "status":
+        return base + "🟢"
+    # Discord strips ASCII ( ) / : from channel names, so use full-width brackets and a division slash.
+    name = f"{base}🟢（{players}∕{(data or {}).get('maxPlayers') or '?'}）"
+    if style == "day" and data.get("daysSurvived"):
+        name += f"-day-{data['daysSurvived']}"
+    return name
+
+
+def name_key(name):
+    """Discord may drop some characters (like / or brackets) from channel names.
+    Compare on letters, digits and the status dot only, so we never rename in a loop."""
+    return re.sub(r"[^0-9a-z🟢🟡🔴]", "", (name or "").lower())
+
+
+def update_channel_name(online, data):
+    """Rename the status channel, only when the name actually changes.
+
+    Discord allows 2 renames per channel per 10 minutes. This job runs about every
+    5 minutes and renames at most once per run, so it stays inside that. If Discord
+    still says slow down (429), skip quietly and try again next run.
+    """
+    token = os.environ.get("DISCORD_BOT_TOKEN")
+    channel = os.environ.get("STATUS_CHANNEL_ID")
+    if not token or not channel:
+        return
+    style = (os.environ.get("CHANNEL_NAME_STYLE") or "players").strip().lower()
+    want = channel_name(online, data, style)
+    url = f"https://discord.com/api/v10/channels/{channel}"
+    headers = {"Authorization": f"Bot {token}", "User-Agent": "pz-server-tools (status card, 1.0)"}
+    try:
+        r = requests.get(url, headers=headers, timeout=15)
+        r.raise_for_status()
+        if name_key(r.json().get("name")) == name_key(want):
+            print("Channel name unchanged")
+            return
+        r = requests.patch(url, headers={**headers, "X-Audit-Log-Reason": "Live server status"},
+                           json={"name": want}, timeout=15)
+        if r.status_code == 429:
+            print(f"Channel rename rate limited, retry in {r.json().get('retry_after', '?')}s; next run will try again")
+            return
+        r.raise_for_status()
+        got = r.json().get("name")
+        print("Channel renamed" + ("" if got == want else " (Discord adjusted the characters)"))
+    except Exception as e:  # never let the rename break the card
+        code = getattr(getattr(e, "response", None), "status_code", None)
+        print(f"Channel rename failed: {type(e).__name__} {code or ''}", file=sys.stderr)
 
 
 def load_state():
@@ -124,6 +196,8 @@ def main():
     steam = query_steam()
     age = int(time.time()) - mtime if data is not None else None
     print(f"file age={age}s players(file)={data and data.get('players')} steam={steam}")
+    online, _, shown = summarize(data, mtime, steam)
+    update_channel_name(online, shown)
     payload = {"embeds": [build_embed(data, mtime, steam)], "allowed_mentions": {"parse": []}}
     state = load_state()
     msg_id = os.environ.get("DISCORD_MESSAGE_ID") or state.get("message_id")
