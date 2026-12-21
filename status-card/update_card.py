@@ -8,10 +8,11 @@ Env (from GitHub secrets/vars):
   STATE_FILE        - where the Discord message id is kept (committed to the repo)
   DISCORD_BOT_TOKEN - optional: bot token with Manage Channels on the status channel
   STATUS_CHANNEL_ID - optional: channel whose name shows the live status
-  CHANNEL_NAME_STYLE - status | players (default) | day
+  CHANNEL_NAME_STYLE - players (default) | status | day
 """
 import json
 import os
+import re
 import sys
 import time
 
@@ -89,10 +90,10 @@ def build_embed(data, mtime, steam=None):
         if season:
             weather += f" ({season})"
         fields.append({"name": "🌦️ Weather", "value": weather, "inline": True})
-        status = "🟢 **Online**"
-        if not fresh and not data.get("players"):
-            status += " · world paused until someone joins"
-        color = 0x2ECC71
+        if data.get("players"):
+            status, color = "🟢 **Online**", 0x2ECC71
+        else:
+            status, color = "🟡 **Paused** · server is up, world waits until someone joins", 0xF1C40F
     else:
         status = "🔴 **Offline** or restarting"
         if data is not None:
@@ -108,17 +109,29 @@ def build_embed(data, mtime, steam=None):
 
 
 def channel_name(online, data, style):
-    """Discord text channel names: lowercase, no spaces. Keep it short for the sidebar."""
-    dot = "🟢" if online else "🔴"
+    """Discord text channel names: lowercase, no spaces. Keep it short for the sidebar.
+
+    🟢┃online-(3/16)  people on, world running
+    🟡┃paused         server up, nobody on, world paused
+    🔴┃offline        down or restarting
+    """
     if not online:
-        return f"{dot}┃offline" if style != "status" else f"{dot}┃server-status"
-    if style == "status":
-        return f"{dot}┃server-status"
+        return "🔴┃offline"
     players = (data or {}).get("players", 0)
-    name = f"{dot}┃{players}-online"
-    if style == "day" and data and data.get("daysSurvived"):
+    if not players:
+        return "🟡┃paused"
+    if style == "status":
+        return "🟢┃online"
+    name = f"🟢┃online-({players}/{(data or {}).get('maxPlayers') or '?'})"
+    if style == "day" and data.get("daysSurvived"):
         name += f"┃day-{data['daysSurvived']}"
     return name
+
+
+def name_key(name):
+    """Discord may drop some characters (like / or brackets) from channel names.
+    Compare on letters, digits and the status dot only, so we never rename in a loop."""
+    return re.sub(r"[^0-9a-z🟢🟡🔴]", "", (name or "").lower())
 
 
 def update_channel_name(online, data):
@@ -139,7 +152,7 @@ def update_channel_name(online, data):
     try:
         r = requests.get(url, headers=headers, timeout=15)
         r.raise_for_status()
-        if r.json().get("name") == want:
+        if name_key(r.json().get("name")) == name_key(want):
             print("Channel name unchanged")
             return
         r = requests.patch(url, headers={**headers, "X-Audit-Log-Reason": "Live server status"},
@@ -148,7 +161,8 @@ def update_channel_name(online, data):
             print(f"Channel rename rate limited, retry in {r.json().get('retry_after', '?')}s; next run will try again")
             return
         r.raise_for_status()
-        print("Channel renamed")
+        got = r.json().get("name")
+        print("Channel renamed" + ("" if got == want else " (Discord adjusted the characters)"))
     except Exception as e:  # never let the rename break the card
         code = getattr(getattr(e, "response", None), "status_code", None)
         print(f"Channel rename failed: {type(e).__name__} {code or ''}", file=sys.stderr)

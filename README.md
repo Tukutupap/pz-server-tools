@@ -56,7 +56,7 @@ To start over with a new card, delete `status-card/state.json`.
 
 ### 5. Live status in the channel name (optional)
 
-The same job can rename the status channel, e.g. `🟢┃3-online` or `🔴┃offline`.
+The same job can rename the status channel: `🟢┃online-(3/16)`, `🟡┃paused` (server up, nobody on, world paused) or `🔴┃offline`.
 It reuses the existing Discord bot (no extra cost) and renames only when the name changes.
 Discord allows 2 renames per channel per 10 minutes; the job runs every ~5 minutes and renames at
 most once per run, and if Discord still says slow down it just tries again next run.
@@ -65,8 +65,8 @@ most once per run, and if Discord still says slow down it just tries again next 
    **View Channel** and **Manage Channels** (only on that channel).
 2. GitHub secret `DISCORD_BOT_TOKEN`: the bot token (Discord Developer Portal → your app → Bot).
 3. GitHub variable `STATUS_CHANNEL_ID`: the channel id (right-click channel → Copy Channel ID).
-4. Optional variable `CHANNEL_NAME_STYLE`: `players` (default, `🟢┃3-online`),
-   `status` (`🟢┃server-status`), or `day` (`🟢┃3-online┃day-12`).
+4. Optional variable `CHANNEL_NAME_STYLE`: `players` (default, `🟢┃online-(3/16)`),
+   `status` (`🟢┃online`), or `day` (`🟢┃online-(3/16)┃day-12`). Paused and offline look the same in all styles.
 
 Without the secret and variable the job skips this step. A failed rename never breaks the card.
 
