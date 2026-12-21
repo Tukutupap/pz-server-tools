@@ -2,7 +2,8 @@
 
 Reads pzserver.ini over SFTP (only the WorkshopItems= line is used; nothing else is
 logged or stored), looks up each Workshop item's title on Steam, and edits the
-webhook's messages so the channel always shows the current list with Steam links.
+webhook's message so the channel always shows the current list in ONE message
+(clickable Steam links only if they fit, plain names otherwise).
 
 Env (GitHub secrets/vars):
   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD - IndifferentBroccoli SFTP login (same as the status card)
@@ -102,37 +103,40 @@ def clean(title):
     return title[:80]
 
 
-def build_messages(ids, details):
-    groups = {name: [] for name, _ in SECTIONS}
-    for wid in ids:
-        title, tags = details.get(wid) or (f"Workshop item {wid}", set())
-        section = next(name for name, match in SECTIONS if match(title, tags))
-        name = clean(title)
-        groups[section].append((name.lower(), f"• [{name}]({LINK}{wid})"))
-
+def build_embeds(groups, linked):
+    """One embed per section. Linked: one '• [name](link)' per line; plain: 'name · name · ...'."""
+    if linked:
+        intro = "Every Workshop mod running on the server. Click a name to open it on Steam."
+        sep, fmt = "\n", lambda name, wid: f"• [{name}]({LINK}{wid})"
+    else:
+        intro = "Every Workshop mod running on the server. Search a name on the Steam Workshop to read about it."
+        sep, fmt = " · ", lambda name, wid: name
+    total = sum(len(v) for v in groups.values())
     embeds = [{
-        "title": f"🧩 The Pit · Mod List ({len(ids)} mods)",
-        "description": ("Every Workshop mod running on the server. Click a name to open it on Steam.\n"
-                        "No need to subscribe: the game downloads them when you join.\n"
+        "title": f"🧩 The Pit · Mod List ({total} mods)",
+        "description": (intro + "\nNo need to subscribe: the game downloads them when you join.\n"
                         "Sections come from the mods' Steam tags, so a few may sit in an odd spot."),
         "color": COLOR,
     }]
-    for name, _ in SECTIONS:
-        lines = [line for _, line in sorted(groups[name])]
-        if not lines:
+    for section, _ in SECTIONS:
+        items = [fmt(name, wid) for _, name, wid in sorted(groups[section])]
+        if not items:
             continue
         part, cur = 1, ""
-        for line in lines:
-            if cur and len(cur) + 1 + len(line) > MAX_DESC:
-                embeds.append({"title": f"{name} ({len(lines)})" + (f" · {part}" if part > 1 else ""),
+        for item in items:
+            if cur and len(cur) + len(sep) + len(item) > MAX_DESC:
+                embeds.append({"title": f"{section} ({len(items)})" + (f" · {part}" if part > 1 else ""),
                                "description": cur, "color": COLOR})
-                part, cur = part + 1, line
+                part, cur = part + 1, item
             else:
-                cur = f"{cur}\n{line}" if cur else line
-        embeds.append({"title": f"{name} ({len(lines)})" + (f" · {part}" if part > 1 else ""),
+                cur = f"{cur}{sep}{item}" if cur else item
+        embeds.append({"title": f"{section} ({len(items)})" + (f" · {part}" if part > 1 else ""),
                        "description": cur, "color": COLOR})
+    return embeds
 
-    # Pack embeds into messages: max 10 embeds and 6000 characters per message.
+
+def pack(embeds):
+    """Pack embeds into messages: max 10 embeds and 6000 characters per message."""
     msgs, cur, size = [], [], 0
     for e in embeds:
         n = len(e["title"]) + len(e["description"])
@@ -143,6 +147,23 @@ def build_messages(ids, details):
         size += n
     if cur:
         msgs.append(cur)
+    return msgs
+
+
+def build_messages(ids, details):
+    """Prefer clickable Steam links, but only if the whole list fits in ONE message.
+    About 150 linked mods take ~14k characters (a message holds 6k), so in practice
+    the list goes out as plain names, which fit in one message with room to spare."""
+    groups = {name: [] for name, _ in SECTIONS}
+    for wid in ids:
+        title, tags = details.get(wid) or (f"Workshop item {wid}", set())
+        section = next(name for name, match in SECTIONS if match(title, tags))
+        name = clean(title)
+        groups[section].append((name.lower(), name, wid))
+
+    msgs = pack(build_embeds(groups, linked=True))
+    if len(msgs) > 1:
+        msgs = pack(build_embeds(groups, linked=False))
     msgs[-1][-1]["footer"] = {"text": "Updates automatically when the server's mods change"}
     return [{"embeds": m, "allowed_mentions": {"parse": []}} for m in msgs]
 
