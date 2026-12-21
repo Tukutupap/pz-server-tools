@@ -102,6 +102,45 @@ def clean(title):
     return title[:80]
 
 
+FIELD_MAX = 1024  # Discord embed field value limit
+BLANK = "\u200b"  # zero-width name, so extra fields read as a continuation
+
+
+def chunks(lines, limit):
+    out, cur = [], ""
+    for line in lines:
+        if cur and len(cur) + 1 + len(line) > limit:
+            out.append(cur)
+            cur = line
+        else:
+            cur = f"{cur}\n{line}" if cur else line
+    if cur:
+        out.append(cur)
+    return out
+
+
+def embed_size(embed):
+    return (len(embed["title"]) + len(embed["description"])
+            + sum(len(f["name"]) + len(f["value"]) for f in embed.get("fields", [])))
+
+
+def section_embeds(name, lines):
+    """One box per section. A section too long for one description (4096) spills into
+    untitled fields of the same embed; only one too big for a whole message gets split."""
+    title = f"{name} ({len(lines)})"
+    desc, *rest = chunks(lines, MAX_DESC)
+    embed = {"title": title, "description": desc, "color": COLOR}
+    fields = [{"name": BLANK, "value": v} for v in chunks("\n".join(rest).split("\n"), FIELD_MAX)] if rest else []
+    embed["fields"] = fields
+    if embed_size(embed) <= MSG_LIMIT - 100 and len(fields) <= 25:
+        if not fields:
+            del embed["fields"]
+        return [embed]
+    parts = chunks(lines, MAX_DESC)  # fallback: split into numbered boxes
+    return [{"title": title + (f" · {n}" if n > 1 else ""), "description": d, "color": COLOR}
+            for n, d in enumerate(parts, 1)]
+
+
 def build_messages(ids, details):
     groups = {name: [] for name, _ in SECTIONS}
     for wid in ids:
@@ -121,21 +160,12 @@ def build_messages(ids, details):
         lines = [line for _, line in sorted(groups[name])]
         if not lines:
             continue
-        part, cur = 1, ""
-        for line in lines:
-            if cur and len(cur) + 1 + len(line) > MAX_DESC:
-                embeds.append({"title": f"{name} ({len(lines)})" + (f" · {part}" if part > 1 else ""),
-                               "description": cur, "color": COLOR})
-                part, cur = part + 1, line
-            else:
-                cur = f"{cur}\n{line}" if cur else line
-        embeds.append({"title": f"{name} ({len(lines)})" + (f" · {part}" if part > 1 else ""),
-                       "description": cur, "color": COLOR})
+        embeds.extend(section_embeds(name, lines))
 
     # Pack embeds into messages: max 10 embeds and 6000 characters per message.
     msgs, cur, size = [], [], 0
     for e in embeds:
-        n = len(e["title"]) + len(e["description"])
+        n = embed_size(e)
         if cur and (size + n > MSG_LIMIT or len(cur) == 10):
             msgs.append(cur)
             cur, size = [], 0
