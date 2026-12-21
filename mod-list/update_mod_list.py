@@ -86,7 +86,7 @@ def clean(title):
     title = VERSION_TAG.sub(" ", title)  # drop "[B42]", "[42.21MP]", "(BUILD 42 STABLE)"...
     title = re.sub(r"\s+", " ", title).strip(" -|") or title
     title = title.replace("[", "(").replace("]", ")")  # brackets break [text](link)
-    title = re.sub(r"([\\*_~`|>])", r"\\\1", title)
+    title = re.sub(r"([\\*_~`])", r"\\\1", title).replace("||", "|")  # escape markdown; a lone | is fine
     return title[:80]
 
 
