@@ -111,11 +111,11 @@ def build_embed(data, mtime, steam=None):
 def channel_name(online, data, style):
     """Discord text channel names: lowercase, no spaces (Discord turns spaces into -).
 
-    📡┃status-🟢-(3/16)  people on, world running
-    📡┃status-🟡         server up, nobody on, world paused
-    📡┃status-🔴         down or restarting
+    📡┃server-status:🟢(3/16)  people on, world running
+    📡┃server-status:🟡         server up, nobody on, world paused
+    📡┃server-status:🔴         down or restarting
     """
-    base = "📡┃status-"
+    base = "📡┃server-status:"
     if not online:
         return base + "🔴"
     players = (data or {}).get("players", 0)
@@ -123,7 +123,7 @@ def channel_name(online, data, style):
         return base + "🟡"
     if style == "status":
         return base + "🟢"
-    name = f"{base}🟢-({players}/{(data or {}).get('maxPlayers') or '?'})"
+    name = f"{base}🟢({players}/{(data or {}).get('maxPlayers') or '?'})"
     if style == "day" and data.get("daysSurvived"):
         name += f"-day-{data['daysSurvived']}"
     return name
