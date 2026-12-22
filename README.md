@@ -105,6 +105,18 @@ Weeks where nobody has completed a challenge are skipped. Player names are never
 It needs no new secrets: it uses the status card's SFTP secrets and posts as PitBot with `DISCORD_BOT_TOKEN`.
 It posts in #events unless the variable `EVENTS_CHANNEL_ID` says otherwise. To post right away: **Actions → Weekly challenge leaderboard → Run workflow**.
 
+## Airdrop posts
+
+`airdrop-alerts/airdrop_alerts.py` runs about every 5 minutes and posts each airdrop to #events: the general area
+(never the exact spot), when the crate has landed, and when it's over. Each drop gets one message, which is edited as things change.
+It reads what the Airdrop mod adds to the server's `DebugLog`, so it needs no server change.
+
+It needs no new secrets: it uses the status card's SFTP secrets and posts as PitBot with `DISCORD_BOT_TOKEN`.
+It posts in #events unless the variable `EVENTS_CHANNEL_ID` says otherwise.
+The area names come from the `[locations]` list in `mod_storage/thepitairdrops/airdrops.txt` on the server, so new spots need no change here.
+If the mod's drop interval or crate lifetime changes, update the constants at the top of the script.
+Tests: `python -m unittest discover airdrop-alerts/tests`.
+
 ## Cheat alerts
 
 `cheat-alerts/cheat_alerts.py` runs about every 5 minutes, reads what was added to the server logs over SFTP and

@@ -1,0 +1,59 @@
+name: Airdrop posts
+
+on:
+  schedule:
+    - cron: "4-59/5 * * * *"   # about every 5 min, offset from the other jobs
+    - cron: "11 4 * * 1"       # weekly keep-alive
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write    # keep-alive: re-enable this workflow so GitHub never pauses it
+
+concurrency:
+  group: airdrop-alerts
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.event.schedule != '11 4 * * 1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: airdrop-alerts/requirements.txt
+      - run: pip install -r airdrop-alerts/requirements.txt
+      # Holds a log file name, a byte offset, and the open drop with its Discord message id.
+      - uses: actions/cache/restore@v4
+        with:
+          path: airdrop-alerts-state.json
+          key: airdrop-alerts-none
+          restore-keys: airdrop-alerts-state-
+      - name: Check for airdrops
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_PORT: ${{ secrets.SFTP_PORT }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          EVENTS_CHANNEL_ID: ${{ vars.EVENTS_CHANNEL_ID }}
+          LOGS_DIR: ${{ vars.LOGS_DIR }}
+          LOCATIONS_PATH: ${{ vars.LOCATIONS_PATH }}
+        run: python airdrop-alerts/airdrop_alerts.py
+      - uses: actions/cache/save@v4
+        if: hashFiles('airdrop-alerts-state.json') != ''
+        with:
+          path: airdrop-alerts-state.json
+          key: airdrop-alerts-state-${{ hashFiles('airdrop-alerts-state.json') }}
+
+  keepalive:
+    if: github.event.schedule == '11 4 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/airdrop-alerts.yml/enable"
