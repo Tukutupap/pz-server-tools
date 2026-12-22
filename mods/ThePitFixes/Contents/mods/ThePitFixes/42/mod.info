@@ -1,0 +1,7 @@
+name=The Pit Fixes
+id=ThePitFixes
+description=Small fixes for mod conflicts on The Pit server.
+modversion=1.0
+versionMin=42.23
+require=\MoodleFramework,\HGOEXP
+poster=poster.png

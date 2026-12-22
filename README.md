@@ -156,3 +156,11 @@ mod storage folder (`/server-data/mod_storage/thepitairdrops/airdrops.txt`) befo
 - Loot an admin picks in game ("Specific Loot Airdrop") still wins. `/drop1` to `/drop5` no longer change the
   contents once the file defines crates.
 - Tests: `pip install lupa pytest && python3 -m pytest mods/tests`.
+
+## Small fixes mod
+
+`ThePitFixes` (`mods/ThePitFixes`) holds small client-side fixes for conflicts between mods on the server.
+Load it after MoodleFramework and HGOEXP in `Mods=`. It is published to the Workshop the same way as ThePitStatus.
+
+- **Stray green moodle bars:** HGO-Expansion's "high" moodle starts at level 2 because of Moodle Framework's
+  default value, so Plain Moodles draws level bars with no icon. The mod resets it once when a character loads.
