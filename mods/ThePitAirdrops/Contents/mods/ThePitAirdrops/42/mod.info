@@ -1,0 +1,7 @@
+name=The Pit Airdrops
+id=ThePitAirdrops
+description=Server-side add-on for Airdrop Mod. Lets the server owner set the drop locations and crate contents. Never posts to chat.
+modversion=1.0
+versionMin=42.23
+require=\AirdropMod
+poster=poster.png

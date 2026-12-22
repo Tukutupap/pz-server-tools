@@ -130,3 +130,17 @@ Player names and log lines go to Discord only. The run log shows counts, and the
 names (dates) and byte offsets.
 
 To check it: **Actions → Cheat alerts → Run workflow** with *test_post* ticked. Tests: `python -m unittest discover cheat-alerts/tests`.
+
+## Airdrop locations and crate contents
+
+The `ThePitAirdrops` mod (`mods/ThePitAirdrops`) lets us set where [Airdrop Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3738819163)
+drops land and what the crate holds, without editing that mod. It reads `airdrops.txt` from the server's
+mod storage folder (`/server-data/mod_storage/thepitairdrops/airdrops.txt`) before every drop, so edits need no restart.
+
+- Format: [`mods/airdrops.example.txt`](mods/airdrops.example.txt).
+- **Keep the real file out of this repo.** The repo is public and players shouldn't see the exact spots.
+- Load it after AirdropMod in `Mods=`. It is published to the Workshop the same way as ThePitStatus.
+- No file, or an empty section: the airdrop mod uses its own locations or loot.
+- Loot an admin picks in game ("Specific Loot Airdrop") still wins. `/drop1` to `/drop5` no longer change the
+  contents once the file defines crates.
+- Tests: `pip install lupa pytest && python3 -m pytest mods/tests`.
