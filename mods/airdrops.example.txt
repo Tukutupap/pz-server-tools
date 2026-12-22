@@ -1,0 +1,19 @@
+# Format of mod_storage/thepitstatus/airdrops.txt. The real file lives only on the server.
+# It is read again for every drop, so saving it is enough (no restart).
+#
+# [locations]   Name | x,y
+# [crate Name | weight]   a higher weight means the crate shows up more often
+#   give: everything listed          pick 2: two random choices        chance 25: one choice, 25% of the time
+#   ;  separates choices             +  keeps items together           x3  is the quantity
+
+[locations]
+Example field | 1000,2000
+Example car park | 3000,4000
+
+[crate Tools | 75]
+give: Base.NailsBox x2 + Base.Hammer
+pick 1: Base.Axe ; Base.Sledgehammer
+
+[crate Guns | 25]
+pick 1: Base.Pistol + Base.Bullets9mmBox x2 ; Base.Shotgun + Base.ShotgunShellsBox x2
+chance 25: Base.Generator
