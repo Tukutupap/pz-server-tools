@@ -26,7 +26,9 @@ newContainer = function()
     function c:setDirty() end
     return c
 end
-Airdrop = { Config = { FixedDropPoints = { { x = 1, y = 1, z = 0 } } } }
+sent = {}
+sendServerCommand = function(...) table.insert(sent, { n = select("#", ...), ... }) end
+Airdrop = { Config = { Module = "AirdropMod", FixedDropPoints = { { x = 1, y = 1, z = 0 } } } }
 Airdrop_ServerSpawner = { chooseFixedDropPoint = function() return Airdrop.Config.FixedDropPoints[1], 1 end }
 Airdrop_ServerLoot = { generate = function(c, category) c:AddItem(category or "default"); return 1 end }
 """
@@ -92,3 +94,26 @@ def test_example_file_is_valid(lua):
     lines = lua.table_from(EXAMPLE.read_text().splitlines())
     config = lua.globals().ThePitAirdrops.parse(lines)
     assert len(config.errors) == 0 and len(config.locations) == 2 and len(config.crates) == 2
+
+
+@pytest.mark.parametrize("portuguese, english", [
+    ("Airdrop forcado criado. Zona global marcada; o airdrop vai spawnar quando um player chegar a 60 tiles.",
+     "Airdrop created. The area is marked for everyone. The crate lands when a player comes within 60 tiles."),
+    ("Airdrop forcado criado com sucesso.", "Airdrop created."),
+    ("Airdrop nivel 3 criado. Marcador global enviado.", "Airdrop level 3 created. The marker was sent to everyone."),
+    ("Airdrop nivel 3 criado com sucesso.", "Airdrop level 3 created."),
+    ("Nao e possivel pousar o airdrop neste tile: tree", "The airdrop can't land on this tile: tree"),
+    ("Some new message", "Some new message"),
+])
+def test_admin_replies_are_in_english(lua, portuguese, english):
+    lua.globals().text = portuguese
+    lua.execute('sendServerCommand("player", "AirdropMod", "CommandFeedback", { message = text })')
+    assert lua.eval("sent[1][4].message") == english
+
+
+def test_other_commands_pass_through_untouched(lua):
+    lua.execute('sendServerCommand("Other", "CommandFeedback", { message = "Airdrop ativo removido." })')
+    lua.execute('sendServerCommand("player", "Other", "CommandFeedback", { message = "Airdrop ativo removido." })')
+    lua.execute('sendServerCommand("AirdropMod", "StopPrivateMarker", nil)')
+    assert lua.eval("sent[1][3].message") == lua.eval("sent[2][4].message") == "Airdrop ativo removido."
+    assert [lua.eval(f"sent[{i}].n") for i in (1, 2, 3)] == [3, 4, 3]

@@ -153,6 +153,8 @@ mod storage folder (`/server-data/mod_storage/thepitairdrops/airdrops.txt`) befo
 - **Keep the real file out of this repo.** The repo is public and players shouldn't see the exact spots.
 - Load it after AirdropMod in `Mods=`. It is published to the Workshop the same way as ThePitStatus.
 - No file, or an empty section: the airdrop mod uses its own locations or loot.
+- The airdrop mod's replies to admin commands (`/drop`, `/nodrop`, "Spawn airdrop here") are Portuguese in its own
+  code. This mod shows them in English.
 - Loot an admin picks in game ("Specific Loot Airdrop") still wins. `/drop1` to `/drop5` no longer change the
   contents once the file defines crates.
 - Tests: `pip install lupa pytest && python3 -m pytest mods/tests`.

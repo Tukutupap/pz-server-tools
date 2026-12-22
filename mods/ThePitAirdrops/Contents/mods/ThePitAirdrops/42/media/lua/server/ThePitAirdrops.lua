@@ -202,6 +202,56 @@ function ThePitAirdrops.fill(container)
     return added
 end
 
+-- The airdrop mod's replies to admin commands are written in Portuguese in its server code, outside its
+-- translation files. Each piece is swapped for English; text that isn't listed here is left alone.
+local ENGLISH = {
+    { "Ja existe um airdrop ativo no servidor.", "There is already an active airdrop on the server." },
+    { "AirdropMod esta desativado nas SandboxVars.", "AirdropMod is turned off in the sandbox settings." },
+    { "Zona global marcada; o airdrop vai spawnar quando um player chegar a 60 tiles.",
+        "The area is marked for everyone. The crate lands when a player comes within 60 tiles." },
+    { "Marcador global enviado.", "The marker was sent to everyone." },
+    { "Marcador privado aproximado enviado.", "An approximate marker was sent to one player." },
+    { "Airdrop forcado criado", "Airdrop created" },
+    { "Airdrop nivel ", "Airdrop level " },
+    { " criado com sucesso.", " created." },
+    { " criado. ", " created. " },
+    { "Airdrop created com sucesso.", "Airdrop created." },
+    { "Nao foi possivel criar o airdrop agora. Veja o log do servidor.",
+        "Could not create the airdrop right now. Check the server log." },
+    { "Coordenadas invalidas para o airdrop.", "Invalid coordinates for the airdrop." },
+    { "A categoria de loot selecionada nao existe mais.", "The selected loot category no longer exists." },
+    { "Nao e possivel pousar o airdrop neste tile: ", "The airdrop can't land on this tile: " },
+    { "Nao foi possivel criar o airdrop neste tile.", "Could not create the airdrop on this tile." },
+    { "Airdrop criado exatamente no tile selecionado.", "Airdrop created on the selected tile." },
+    { "Nao existe airdrop ativo para remover.", "There is no active airdrop to remove." },
+    { "Airdrop ativo removido.", "Active airdrop removed." },
+    { "Sem permissao para usar /drop.", "You don't have permission to use /drop." },
+    { "Sem permissao para usar /nodrop.", "You don't have permission to use /nodrop." },
+    { "Sem permissao para spawnar um airdrop neste local.", "You don't have permission to spawn an airdrop here." },
+}
+
+function ThePitAirdrops.toEnglish(message)
+    for _, pair in ipairs(ENGLISH) do
+        local from, to = string.find(message, pair[1], 1, true)
+        if from then message = string.sub(message, 1, from - 1) .. pair[2] .. string.sub(message, to + 1) end
+    end
+    return message
+end
+
+-- The airdrop mod builds these replies in local functions, so the only place to catch them is the send itself.
+-- Every other command, from any mod, passes through untouched.
+local function translateReplies()
+    local send = sendServerCommand
+    sendServerCommand = function(...)
+        local _, module, command, args = ...
+        if command == "CommandFeedback" and module == Airdrop.Config.Module
+            and type(args) == "table" and type(args.message) == "string" then
+            args.message = ThePitAirdrops.toEnglish(args.message)
+        end
+        return send(...)
+    end
+end
+
 local function install()
     if ThePitAirdrops.installed then return end
     if not (Airdrop and Airdrop.Config and Airdrop_ServerSpawner and Airdrop_ServerLoot
@@ -231,6 +281,8 @@ local function install()
         end
         return generate(container, customCategoryId)
     end
+
+    translateReplies()
 
     local config = ThePitAirdrops.load()
     log("Ready: " .. tostring(config and #config.locations or 0) .. " locations, "
