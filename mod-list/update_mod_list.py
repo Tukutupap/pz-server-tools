@@ -8,7 +8,7 @@ Env (GitHub secrets/vars):
   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD - IndifferentBroccoli SFTP login (same as the status card)
   DISCORD_MODLIST_WEBHOOK - webhook URL of the #mod-list channel
   INI_PATH      - default /server-data/Server/pzserver.ini
-  EXCLUDE_IDS   - comma list of Workshop IDs to leave out (default: the ThePitStatus helper mod)
+  EXCLUDE_IDS   - comma list of Workshop IDs to leave out (default: our own unlisted mods, which Steam returns no title for)
   STATE_FILE    - where the message ids + content hash are kept (committed; holds no mod names)
 """
 import hashlib
@@ -26,6 +26,8 @@ STEAM_API = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDe
 LINK = "https://steamcommunity.com/sharedfiles/filedetails/?id="
 MAX_DESC = 4000  # Discord embed description limit is 4096
 COLOR = 0x8E44AD
+# ThePitStatus, ThePitAirdrops, HGOExpansionFixes: unlisted, so they would show as "Workshop item <id>"
+DEFAULT_EXCLUDE_IDS = "3859963029,3861245152,3861270881"
 MSG_LIMIT = 5800  # Discord allows 6000 characters of embeds per message
 
 
@@ -213,7 +215,7 @@ def sync(webhook, msgs, old_ids):
 
 def main():
     webhook = os.environ["DISCORD_MODLIST_WEBHOOK"].rstrip("/")
-    exclude = {x.strip() for x in (os.environ.get("EXCLUDE_IDS") or "3859963029").split(",") if x.strip()}
+    exclude = {x.strip() for x in (os.environ.get("EXCLUDE_IDS") or DEFAULT_EXCLUDE_IDS).split(",") if x.strip()}
     try:
         ids = [x for x in read_workshop_ids() if x not in exclude]
     except (paramiko.SSHException, OSError, EOFError) as e:
