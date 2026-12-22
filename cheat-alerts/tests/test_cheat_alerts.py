@@ -154,6 +154,16 @@ class Collect(unittest.TestCase):
         self.assertEqual(lines["admin"], [])
         self.assertEqual(state["offsets"][self.NAME], len(self.A))
 
+    def test_stops_at_the_first_fully_read_folder(self):
+        names = [f"2026-12-{d}_10-00_admin.txt" for d in (18, 19, 20)]
+        files = {f"/L/logs_{n[:16]}/{n}": self.A for n in names}
+        sftp = FakeSFTP({**files, "/L/2026-12-21_10-00_connections.txt": b"x\n"})
+        # 18 was never read, but 19 was: only the newer 20 is new
+        lines, state, joins = ca.collect(sftp, "/L", {"offsets": {names[1]: len(self.A)}}, 0)
+        self.assertEqual(len(lines["admin"]), 1)
+        self.assertNotIn(names[0], state["offsets"])
+        self.assertEqual(joins(everything=True), ["x"])
+
 
 if __name__ == "__main__":
     unittest.main()

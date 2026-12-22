@@ -71,23 +71,34 @@ def connect():
         raise
 
 
-def list_logs(sftp, root):
-    """{file name: (path, size)}. Each boot moves the previous boot's files into logs_<date>/."""
+def list_folder(sftp, folder):
+    """({log file name: (path, size)}, [subfolder names])"""
     found, folders = {}, []
+    for entry in sftp.listdir_attr(folder):
+        if stat.S_ISDIR(entry.st_mode or 0):
+            folders.append(entry.filename)
+        elif log_type(entry.filename):
+            found[entry.filename] = (f"{folder}/{entry.filename}", entry.st_size or 0)
+    return found, folders
 
-    def add(folder):
-        for entry in sftp.listdir_attr(folder):
-            if stat.S_ISDIR(entry.st_mode or 0):
-                if folder == root and entry.filename.startswith("logs_"):
-                    folders.append(entry.filename)
-            elif log_type(entry.filename):
-                # setdefault: a file moved while we list is the same file.
-                found.setdefault(entry.filename, (f"{folder}/{entry.filename}", entry.st_size or 0))
 
-    add(root)
-    for folder in sorted(folders):
-        add(f"{root}/{folder}")
-    return found
+def list_logs(sftp, root, offsets):
+    """The logs that can hold new lines, and the names of all folders with older ones.
+
+    Each boot moves the previous boot's files into logs_<date>/. Go back through those folders
+    until one was already read to the end, so a run stays quick however many restarts there were.
+    """
+    found, folders = list_folder(sftp, root)
+    folders = sorted((f for f in folders if f.startswith("logs_")), reverse=True)
+    for i, folder in enumerate(folders):
+        if offsets is None and i == 2:  # first run: only recent lines matter
+            break
+        old, _ = list_folder(sftp, f"{root}/{folder}")
+        for name, where in old.items():
+            found.setdefault(name, where)  # a file moved while we list is the same file
+        if offsets is not None and old and all(offsets.get(n) == size for n, (_, size) in old.items()):
+            break
+    return found, folders
 
 
 def read_from(sftp, path, offset):
@@ -108,9 +119,9 @@ def line_time(line):
 
 
 def collect(sftp, root, state, now):
-    """New lines per log type, the new state, and a function that loads the full connection history."""
-    logs = list_logs(sftp, root)
+    """New lines per log type, the new state, and a function that loads joins (this boot, or all of them)."""
     offsets = state.get("offsets")
+    logs, folders = list_logs(sftp, root, offsets)
     lines, new_offsets = defaultdict(list), {}
     for name in sorted(logs):
         path, size = logs[name]
@@ -125,14 +136,15 @@ def collect(sftp, root, state, now):
             fresh = [l for l in fresh if (line_time(l) or 0) >= now - FIRST_RUN_LOOKBACK_S]
         lines[log_type(name)] += fresh
 
-    def history():
-        out = []
-        for name in sorted(logs):
-            if log_type(name) == "connections":
-                out += read_from(sftp, logs[name][0], 0)[0]
-        return out
+    def connection_lines(everything):
+        files = dict(logs)
+        for folder in folders if everything else ():
+            for name, where in list_folder(sftp, f"{root}/{folder}")[0].items():
+                files.setdefault(name, where)
+        return [line for name in sorted(files) if log_type(name) == "connections"
+                for line in read_from(sftp, files[name][0], 0)[0]]
 
-    return lines, {"offsets": new_offsets}, history
+    return lines, {"offsets": new_offsets}, connection_lines
 
 
 # ---------- detecting ----------
@@ -357,9 +369,8 @@ def hide_secrets(text):
     return re.sub(r"(changed option \w*(?:password|token|secret)\w*=).*", r"\1(hidden)", text, flags=re.I)
 
 
-def detect(lines, history):
+def detect(lines, all_joins):
     new_joins = parse_connections(lines["connections"])
-    all_joins = history() if callable(history) else history
     staff = staff_names(all_joins, lines["admin"])
     alerts = {
         "anti-cheat": anticheat(lines["user"]),
@@ -448,10 +459,12 @@ def scan(state, now):
     root = (os.environ.get("LOGS_DIR") or "/server-data/Logs").rstrip("/")
     transport, sftp = connect()
     try:
-        lines, new_state, history = collect(sftp, root, state, now)
+        lines, new_state, connection_lines = collect(sftp, root, state, now)
         if not any(lines.values()):
             return None, new_state
-        return detect(lines, parse_connections(history())), new_state
+        # Older boots are only needed to tell whether someone who just joined is new.
+        joins = parse_connections(connection_lines(everything=bool(parse_connections(lines["connections"]))))
+        return detect(lines, joins), new_state
     finally:
         transport.close()
 

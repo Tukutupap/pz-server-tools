@@ -52,17 +52,14 @@ jobs:
           TEST_POST: ${{ inputs.test_post && '1' || '' }}
         run: |
           cd cheat-alerts && python - <<'PY'
-          import time, collections, cheat_alerts as ca
-          ca.FIRST_RUN_LOOKBACK_S = 30 * 86400
-          t, sftp = ca.connect()
-          start = time.time()
-          lines, state, history = ca.collect(sftp, "/server-data/Logs", {}, int(time.time()))
-          alerts, admin = ca.detect(lines, ca.parse_connections(history()))
-          print("files", len(state["offsets"]), "lines", {k: len(v) for k, v in lines.items()})
-          print("alerts", {k: len(v) for k, v in alerts.items()}, "admin", len(admin), "secs", round(time.time() - start, 1))
-          e = ca.build_embeds(alerts, admin)
-          print("chars", [len(x["description"]) for x in e])
-          t.close()
+          import time, cheat_alerts as ca
+          for state in ({}, None, None):
+              start = time.time()
+              state = state if state is not None else new
+              if state and "forget" in dir(): state["offsets"] = {k: 0 for k in list(state["offsets"])}
+              r, new = ca.scan(state, int(time.time()))
+              print("alerts", r and {k: len(v) for k, v in r[0].items()}, "admin", r and len(r[1]), "files", len(new["offsets"]), "secs", round(time.time() - start, 1))
+              if state: forget = True
           PY
       - uses: actions/cache/save@v4
         if: hashFiles('cheat-alerts-state.json') != ''
