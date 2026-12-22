@@ -9,7 +9,7 @@ No passwords or webhook URLs live in this repo; they are stored as GitHub secret
 ```
 PZ server ──(ThePitStatus mod writes mod_storage/thepitstatus/thepit_status.json)
      │
-     └─ SFTP ◄── GitHub Actions (every ~5 min) ──► Discord webhook edits one message in #server-info
+     └─ SFTP ◄── GitHub Actions (every ~5 min) ──► Discord webhook edits one message in #status
 ```
 
 The card shows online/offline, in-game date and time, day number, players online and weather.
@@ -31,7 +31,7 @@ Because every mod in `Mods=` must also exist for players, it's published to the 
 
 ### 2. Discord webhook
 
-In Discord: **#server-info → Edit Channel → Integrations → Webhooks → New Webhook**, name it
+In Discord: **#status → Edit Channel → Integrations → Webhooks → New Webhook**, name it
 "Server Status", copy the URL.
 
 ### 3. Repo secrets
@@ -61,7 +61,7 @@ It reuses the existing Discord bot (no extra cost) and renames only when the nam
 Discord allows 2 renames per channel per 10 minutes; the job runs every ~5 minutes and renames at
 most once per run, and if Discord still says slow down it just tries again next run.
 
-1. Discord: **#server-status → Edit Channel → Permissions**, add the bot's role and allow
+1. Discord: **#status → Edit Channel → Permissions**, add the bot's role and allow
    **View Channel** and **Manage Channels** (only on that channel).
 2. GitHub secret `DISCORD_BOT_TOKEN`: the bot token (Discord Developer Portal → your app → Bot).
 3. GitHub variable `STATUS_CHANNEL_ID`: the channel id (right-click channel → Copy Channel ID).
@@ -92,7 +92,8 @@ Setup:
    (and a hash of the content, no mod names) to `mod-list/state.json`.
 
 Optional variables: `INI_PATH` (default `/server-data/Server/pzserver.ini`), `EXCLUDE_IDS`
-(comma list of Workshop IDs to hide; default `3859963029`, the ThePitStatus helper mod).
+(comma list of Workshop IDs to hide; by default our own unlisted mods, because Steam gives no title for them.
+When we publish another one, add its ID to `DEFAULT_EXCLUDE_IDS` in the script).
 Use **Run workflow** with *force* ticked to re-send the list. If someone deletes one of the
 messages, the next run deletes the rest and posts the list again.
 
@@ -134,7 +135,7 @@ posts anything suspicious to a private, read-only Discord channel for admins. Qu
 | Admin activity: access changes, spawned items, teleports, option changes, bans | `admin` log |
 
 Admins are left out of the movement, skill, fire and demolition alerts. Killing on sight outside the PvE towns is allowed, so it isn't reported.
-If the PvE towns are redrawn, update `PVE_TOWNS`.
+If the PvE towns are redrawn, update `PVE_TOWNS` here and in `airdrop-alerts/airdrop_alerts.py`.
 
 It needs no new secrets: it uses the status card's SFTP secrets and posts as PitBot with `DISCORD_BOT_TOKEN`.
 PitBot needs View Channel, Send Messages and Embed Links in the channel (variable `ALERTS_CHANNEL_ID` overrides the default).
@@ -164,3 +165,14 @@ Load it after MoodleFramework and HGOEXP in `Mods=`. It is published to the Work
 
 - **Stray green moodle bars:** HGO-Expansion's "high" moodle starts at level 2 because of Moodle Framework's
   default value, so Plain Moodles draws level bars with no icon. The mod resets it once when a character loads.
+
+## After a server wipe
+
+The jobs keep running through a wipe and need no reset. The status card shows offline until the server is back,
+and the mod list is left alone while the fresh ini has no mods. What to do afterwards:
+
+1. Check that `mod_storage/thepitairdrops/airdrops.txt` is on the server, and put it back if not.
+2. Run **Actions → Discord mod list** once, instead of waiting for the daily run.
+3. If the PvE towns changed, update `PVE_TOWNS` in both alert scripts.
+4. If the server moved or passwords changed, update the `SFTP_*` secrets and `GAME_PORT`. If the bot token was
+   regenerated, update `DISCORD_BOT_TOKEN` as well as the server's ini.
