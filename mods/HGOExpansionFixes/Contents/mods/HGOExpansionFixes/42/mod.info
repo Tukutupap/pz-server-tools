@@ -1,0 +1,7 @@
+name=HGO-Expansion - Fixes
+id=HGOExpansionFixes
+description=Unofficial small fixes for HGO-Expansion on The Pit server. Hides the stray moodle level bars shown when your character is not high.
+modversion=1.0
+versionMin=42.23
+require=\MoodleFramework,\HGOEXP
+poster=poster.png
