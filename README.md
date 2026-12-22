@@ -133,12 +133,13 @@ To check it: **Actions → Cheat alerts → Run workflow** with *test_post* tick
 
 ## Airdrop locations and crate contents
 
-`ThePitAirdrops.lua` (part of the ThePitStatus mod) lets us set where [Airdrop Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3738819163)
+The `ThePitAirdrops` mod (`mods/ThePitAirdrops`) lets us set where [Airdrop Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3738819163)
 drops land and what the crate holds, without editing that mod. It reads `airdrops.txt` from the server's
-mod storage folder (`/server-data/mod_storage/thepitstatus/airdrops.txt`) before every drop, so edits need no restart.
+mod storage folder (`/server-data/mod_storage/thepitairdrops/airdrops.txt`) before every drop, so edits need no restart.
 
 - Format: [`mods/airdrops.example.txt`](mods/airdrops.example.txt).
 - **Keep the real file out of this repo.** The repo is public and players shouldn't see the exact spots.
+- Load it after AirdropMod in `Mods=`. It is published to the Workshop the same way as ThePitStatus.
 - No file, or an empty section: the airdrop mod uses its own locations or loot.
 - Loot an admin picks in game ("Specific Loot Airdrop") still wins. `/drop1` to `/drop5` no longer change the
   contents once the file defines crates.

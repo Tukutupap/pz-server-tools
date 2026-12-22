@@ -2,7 +2,7 @@
 -- Server-side add-on for "Airdrop Mod" (AirdropMod, Workshop 3738819163). It changes none of that mod's files.
 --
 -- Everything is read from a text file that exists only on the server, so players can't look it up in this mod:
---   <server data dir>/mod_storage/thepitstatus/airdrops.txt
+--   <server data dir>/mod_storage/thepitairdrops/airdrops.txt
 -- See airdrops.example.txt in the repo for the format. The file is read again for every drop, so edits need no
 -- restart. If the file is missing or a section is empty, the airdrop mod keeps its own locations or loot.
 

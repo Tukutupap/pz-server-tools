@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from lupa import LuaRuntime
 
-MOD = Path(__file__).parents[1] / "ThePitStatus/Contents/mods/ThePitStatus/42/media/lua/server/ThePitAirdrops.lua"
+MOD = Path(__file__).parents[1] / "ThePitAirdrops/Contents/mods/ThePitAirdrops/42/media/lua/server/ThePitAirdrops.lua"
 EXAMPLE = Path(__file__).parents[1] / "airdrops.example.txt"
 
 GAME = """

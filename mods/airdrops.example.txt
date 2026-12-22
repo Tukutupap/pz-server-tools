@@ -1,4 +1,4 @@
-# Format of mod_storage/thepitstatus/airdrops.txt. The real file lives only on the server.
+# Format of mod_storage/thepitairdrops/airdrops.txt. The real file lives only on the server.
 # It is read again for every drop, so saving it is enough (no restart).
 #
 # [locations]   Name | x,y
