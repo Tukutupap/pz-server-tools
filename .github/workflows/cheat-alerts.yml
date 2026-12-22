@@ -50,7 +50,20 @@ jobs:
           ALERTS_CHANNEL_ID: ${{ vars.ALERTS_CHANNEL_ID || '1584978650774904914' }}
           LOGS_DIR: ${{ vars.LOGS_DIR }}
           TEST_POST: ${{ inputs.test_post && '1' || '' }}
-        run: TEST_POST=1 python cheat-alerts/cheat_alerts.py && python cheat-alerts/cheat_alerts.py && python cheat-alerts/cheat_alerts.py
+        run: |
+          cd cheat-alerts && python - <<'PY'
+          import time, collections, cheat_alerts as ca
+          ca.FIRST_RUN_LOOKBACK_S = 30 * 86400
+          t, sftp = ca.connect()
+          start = time.time()
+          lines, state, history = ca.collect(sftp, "/server-data/Logs", {}, int(time.time()))
+          alerts, admin = ca.detect(lines, ca.parse_connections(history()))
+          print("files", len(state["offsets"]), "lines", {k: len(v) for k, v in lines.items()})
+          print("alerts", {k: len(v) for k, v in alerts.items()}, "admin", len(admin), "secs", round(time.time() - start, 1))
+          e = ca.build_embeds(alerts, admin)
+          print("chars", [len(x["description"]) for x in e])
+          t.close()
+          PY
       - uses: actions/cache/save@v4
         if: hashFiles('cheat-alerts-state.json') != ''
         with:
