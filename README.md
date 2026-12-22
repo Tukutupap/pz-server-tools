@@ -157,9 +157,9 @@ mod storage folder (`/server-data/mod_storage/thepitairdrops/airdrops.txt`) befo
   contents once the file defines crates.
 - Tests: `pip install lupa pytest && python3 -m pytest mods/tests`.
 
-## Small fixes mod
+## HGO-Expansion - Fixes
 
-`ThePitFixes` (`mods/ThePitFixes`) holds small client-side fixes for conflicts between mods on the server.
+`HGOExpansionFixes` (`mods/HGOExpansionFixes`) holds small client-side fixes for HGO-Expansion. Fixes for other mods get their own mod.
 Load it after MoodleFramework and HGOEXP in `Mods=`. It is published to the Workshop the same way as ThePitStatus.
 
 - **Stray green moodle bars:** HGO-Expansion's "high" moodle starts at level 2 because of Moodle Framework's
