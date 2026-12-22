@@ -104,3 +104,29 @@ Weeks where nobody has completed a challenge are skipped. Player names are never
 
 It needs no new secrets: it uses the status card's SFTP secrets and posts as PitBot with `DISCORD_BOT_TOKEN`.
 It posts in #events unless the variable `EVENTS_CHANNEL_ID` says otherwise. To post right away: **Actions → Weekly challenge leaderboard → Run workflow**.
+
+## Cheat alerts
+
+`cheat-alerts/cheat_alerts.py` runs about every 5 minutes, reads what was added to the server logs over SFTP and
+posts anything suspicious to a private, read-only Discord channel for admins. Quiet runs post nothing.
+
+| Alert | Where it comes from |
+|---|---|
+| Built-in anti-cheat hits | `user` log (needs the `AntiCheat...` settings at `3`, log, or stricter) |
+| Player-against-player hits and kills inside the PvE towns | `pvp` log |
+| Position jumps no vehicle could make | `cmd` log |
+| Bursts of skill level-ups | `PerkLog` |
+| A new player on a Steam account or connection another player already uses | `connections` log |
+| Banned players trying to join, duplicate item IDs | `user` log |
+| Fire bombs in PvE towns, large demolition | `map` log |
+| Admin activity: access changes, spawned items, teleports, option changes, bans | `admin` log |
+
+Admins are left out of the movement, skill, fire and demolition alerts. Killing on sight outside the PvE towns is allowed, so it isn't reported.
+If the PvE towns are redrawn, update `PVE_TOWNS`.
+
+It needs no new secrets: it uses the status card's SFTP secrets and posts as PitBot with `DISCORD_BOT_TOKEN`.
+PitBot needs View Channel, Send Messages and Embed Links in the channel (variable `ALERTS_CHANNEL_ID` overrides the default).
+Player names and log lines go to Discord only. The run log shows counts, and the cache between runs holds log file
+names (dates) and byte offsets.
+
+To check it: **Actions → Cheat alerts → Run workflow** with *test_post* ticked. Tests: `python -m unittest discover cheat-alerts/tests`.
