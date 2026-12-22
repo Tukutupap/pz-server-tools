@@ -144,6 +144,16 @@ names (dates) and byte offsets.
 
 To check it: **Actions → Cheat alerts → Run workflow** with *test_post* ticked. Tests: `python -m unittest discover cheat-alerts/tests`.
 
+## Welcome message
+
+`welcome/welcome.py` runs about every 5 minutes and replies, as PitBot, to Discord's own "X joined" messages in #welcome.
+It skips bots, and joins older than 24 hours. A join is done once a bot has replied to it, so nothing is stored between runs.
+To change the text, edit `MESSAGE` at the top of the script.
+
+It needs no new secrets: it posts with `DISCORD_BOT_TOKEN`. PitBot needs View Channel, Send Messages and Read Message History
+in the channel (variable `WELCOME_CHANNEL_ID` overrides the default). Discord's join messages must stay on
+(**Server Settings → Engagement**). Tests: `python -m unittest discover welcome/tests`.
+
 ## Airdrop locations and crate contents
 
 The `ThePitAirdrops` mod (`mods/ThePitAirdrops`) lets us set where [Airdrop Mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3738819163)
