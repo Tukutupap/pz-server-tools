@@ -26,8 +26,8 @@ STEAM_API = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDe
 LINK = "https://steamcommunity.com/sharedfiles/filedetails/?id="
 MAX_DESC = 4000  # Discord embed description limit is 4096
 COLOR = 0x8E44AD
-# ThePitStatus, ThePitAirdrops, HGOExpansionFixes: unlisted, so they would show as "Workshop item <id>"
-DEFAULT_EXCLUDE_IDS = "3859963029,3861245152,3861270881"
+# ThePitStatus, ThePitAirdrops, HGOExpansionFixes, DCSFixedRotatingVendors: unlisted, so they would show as "Workshop item <id>"
+DEFAULT_EXCLUDE_IDS = "3859963029,3861245152,3861270881,3861458349"
 MSG_LIMIT = 5800  # Discord allows 6000 characters of embeds per message
 
 
