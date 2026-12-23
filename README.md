@@ -166,6 +166,20 @@ Load it after MoodleFramework and HGOEXP in `Mods=`. It is published to the Work
 - **Stray green moodle bars:** HGO-Expansion's "high" moodle starts at level 2 because of Moodle Framework's
   default value, so Plain Moodles draws level bars with no icon. The mod resets it once when a character loads.
 
+## Dynamic Challenges - Fixed + Rotating Vendors
+
+`DCSFixedRotatingVendors` (`mods/DCSFixedRotatingVendors`) lets fixed vendors stay put while the others keep rotating.
+On its own, Dynamic Challenges deletes fixed vendors at every rotation reset unless it is set to Static Locations.
+It contains none of that mod's files.
+
+- **DCS Admin Menu, Vendor Location Settings:** *Rotating + Fixed* (was Rotate Locations) or *Fixed Only* (was Static Locations).
+  *Vendor Locations per Rotation* still sets how many move.
+- **Fixed vendors (admins):** right-click the ground to add one, right-click a vendor to remove it, in either mode. The limit is 8.
+- After switching to *Rotating + Fixed*, rotating vendors appear at the next rotation reset.
+- Load it after ObNoxDynamicChallengesB42 in `Mods=`. It is published to the Workshop the same way as ThePitStatus.
+- The server log says `[DCSFixedRotatingVendors] active` at startup and `kept N fixed vendor(s)` at each reset. If a Dynamic Challenges
+  update breaks it, startup logs an `ERROR` line instead: switch to *Fixed Only* before the next reset.
+
 ## After a server wipe
 
 The jobs keep running through a wipe and need no reset. The status card shows offline until the server is back,
