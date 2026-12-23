@@ -1,0 +1,5 @@
+{
+    "IGUI_DCSFixedRotatingVendors_Rotate": "Rotating + Fixed",
+    "IGUI_DCSFixedRotatingVendors_Static": "Fixed Only",
+    "IGUI_DCSFixedRotatingVendors_Tooltip": "Rotating + Fixed picks new Vendor locations each Rotation and keeps the fixed Vendors you placed. Fixed Only turns the rotating Vendors off. In both modes, right-click the ground to add a fixed Vendor and right-click a fixed Vendor to remove it. Changes are applied at the next Rotation or Server Restart."
+}

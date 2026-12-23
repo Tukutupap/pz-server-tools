@@ -1,0 +1,7 @@
+name=Dynamic Challenges & Leaderboard - Fixed + Rotating Vendors
+id=DCSFixedRotatingVendors
+description=Unofficial add-on for Dynamic Challenges & Leaderboard, made for The Pit server. Lets fixed vendors stay in place while the others keep rotating.
+modversion=1.0
+versionMin=42.23
+require=\ObNoxDynamicChallengesB42
+poster=poster.png
