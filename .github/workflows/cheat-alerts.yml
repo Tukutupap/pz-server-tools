@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       test_post:
-        description: "Only post a 'monitor is on' message"
+        description: "Only post an 'alerts are on' message to both channels"
         type: boolean
         default: false
 
@@ -45,12 +45,13 @@ jobs:
           SFTP_USER: ${{ secrets.SFTP_USER }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          ALERTS_CHANNEL_ID: ${{ vars.ALERTS_CHANNEL_ID || '1584978650774904914' }}
+          CHEAT_ALERTS_CHANNEL_ID: ${{ vars.CHEAT_ALERTS_CHANNEL_ID || '1585494181382586378' }}
+          ADMIN_ALERTS_CHANNEL_ID: ${{ vars.ADMIN_ALERTS_CHANNEL_ID || '1584978650774904914' }}
           LOGS_DIR: ${{ vars.LOGS_DIR }}
           TEST_POST: ${{ inputs.test_post && '1' || '' }}
         run: python cheat-alerts/cheat_alerts.py
       - uses: actions/cache/save@v4
-        if: hashFiles('cheat-alerts-state.json') != ''
+        if: ${{ !cancelled() && hashFiles('cheat-alerts-state.json') != '' }}
         with:
           path: cheat-alerts-state.json
           key: cheat-alerts-state-${{ hashFiles('cheat-alerts-state.json') }}

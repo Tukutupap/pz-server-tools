@@ -1,11 +1,14 @@
 """Run: python -m unittest discover cheat-alerts/tests   (made-up players only: this repo is public)"""
+import contextlib
 import io
 import os
 import stat
 import sys
+import tempfile
 import types
 import unittest
 from collections import defaultdict
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import cheat_alerts as ca
@@ -26,11 +29,18 @@ def perk(clock, name, rest):
     return f"[20-12-26 {clock}.000] [{SID_A}][{name}][100,100,0]{rest}[Hours Survived: 5]."
 
 
-def run(history=(), **logs):
+def run_all(history=(), **logs):
     lines = defaultdict(list, logs)
-    lines["connections"] = list(logs.get("connections", []))
-    alerts, admin = ca.detect(lines, ca.parse_connections(list(history) or lines["connections"]))
-    return {k: [t for _, t in v] for k, v in alerts.items() if v}, [t for _, t in admin]
+    joins = ca.parse_connections(list(history) or lines["connections"])
+    players, admins, activity = ca.detect(lines, joins, lines["admin"])
+    texts = lambda alerts: {k: [a[1] for a in v] for k, v in alerts.items() if v}
+    return texts(players), texts(admins), [a[1] for a in activity]
+
+
+def run(history=(), **logs):
+    """Alerts about normal players, and admin activity."""
+    players, _, activity = run_all(history, **logs)
+    return players, activity
 
 
 class Detect(unittest.TestCase):
@@ -109,6 +119,27 @@ class Detect(unittest.TestCase):
         self.assertNotIn("hunter2", text)
         self.assertNotIn("closed server", text)
 
+    def test_alerts_about_admins_go_to_the_admin_channel(self):
+        hit = ('[20-12-26 10:00:00.000][INFO] Combat: wielder="{}" coords="(8000,11500,0)" hit target="{}" '
+               'coords="(8000,11500,0)" weapon="Axe" damage=1.000000.')
+        grant = "[20-12-26 09:00:00.000] Boss granted admin access level on Ann."
+        players, admins, _ = run_all(pvp=[hit.format("Ann", "Bob"), hit.format("Bob", "Ann")], admin=[grant])
+        self.assertEqual([t[:9] for t in players["pve attacks"]], ["⚔️ **Bob*"])
+        self.assertEqual([t[:9] for t in admins["pve attacks"]], ["⚔️ **Ann*"])
+        # an admin's second account
+        old, new = join("08:00:00", "Ann", SID_A, role="admin"), join("09:00:00", "Alt", SID_A)
+        players, admins, _ = run_all([old, new], connections=[new])
+        self.assertEqual(players, {})
+        self.assertIn("shared accounts", admins)
+
+    def test_latest_role_wins(self):
+        joins = ca.parse_connections([join("08:00:00", "Ann", SID_A)])
+        grant = "[20-12-26 09:00:00.000] Boss granted {} access level on Ann."
+        self.assertEqual(ca.staff_names(joins, [grant.format("admin")]), {"Ann"})
+        self.assertEqual(ca.staff_names(joins, [grant.format("admin"), grant.format("user").replace("09:", "10:")]), set())
+        later = ca.parse_connections([join("11:00:00", "Ann", SID_A)])
+        self.assertEqual(ca.staff_names(later, [grant.format("admin")]), set())
+
     def test_message_fits_discord(self):
         rows = [(1, "x" * 1000)] * 100
         embeds = ca.build_embeds({"a": rows}, rows)
@@ -159,10 +190,45 @@ class Collect(unittest.TestCase):
         files = {f"/L/logs_{n[:16]}/{n}": self.A for n in names}
         sftp = FakeSFTP({**files, "/L/2026-12-21_10-00_connections.txt": b"x\n"})
         # 18 was never read, but 19 was: only the newer 20 is new
-        lines, state, joins = ca.collect(sftp, "/L", {"offsets": {names[1]: len(self.A)}}, 0)
+        lines, state, read_all = ca.collect(sftp, "/L", {"offsets": {names[1]: len(self.A)}}, 0)
         self.assertEqual(len(lines["admin"]), 1)
         self.assertNotIn(names[0], state["offsets"])
-        self.assertEqual(joins(everything=True), ["x"])
+        self.assertEqual(read_all("connections", everything=True), ["x"])
+
+
+class Main(unittest.TestCase):
+    """Which channel gets what, and when the place in the logs is saved."""
+
+    def go(self, works):
+        with tempfile.TemporaryDirectory() as d:
+            state = os.path.join(d, "s.json")
+            env = {"DISCORD_BOT_TOKEN": "x", ca.CHEAT_CHANNEL: "1", ca.ADMIN_CHANNEL: "2", "STATE_FILE": state, "TEST_POST": ""}
+            posts = []
+            result = {"fires": [(1, "player", "Bob")]}, {"fires": [(1, "boss", "Ann")]}, [(1, "activity")]
+            with mock.patch.dict(os.environ, env), \
+                    mock.patch.object(ca, "scan", return_value=(result, {"offsets": {}})), \
+                    mock.patch.object(ca, "post", side_effect=lambda c, e: posts.append((c, str(e))) or c in works), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                try:
+                    ca.main()
+                    code = 0
+                except SystemExit as e:
+                    code = e.code
+            return dict(posts), code, os.path.exists(state)
+
+    def test_channels_do_not_mix(self):
+        posts, code, saved = self.go({ca.CHEAT_CHANNEL, ca.ADMIN_CHANNEL})
+        self.assertEqual((code, saved), (0, True))
+        self.assertIn("player", posts[ca.CHEAT_CHANNEL])
+        for text in ("boss", "activity", "Admin"):
+            self.assertNotIn(text, posts[ca.CHEAT_CHANNEL])
+        self.assertIn("boss", posts[ca.ADMIN_CHANNEL])
+        self.assertIn("activity", posts[ca.ADMIN_CHANNEL])
+        self.assertNotIn("player", posts[ca.ADMIN_CHANNEL])
+
+    def test_state_after_failed_posts(self):
+        self.assertEqual(self.go(set())[1:], (1, False))
+        self.assertEqual(self.go({ca.ADMIN_CHANNEL})[1:], (1, True))
 
 
 if __name__ == "__main__":

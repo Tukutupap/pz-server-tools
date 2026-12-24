@@ -121,7 +121,10 @@ Tests: `python -m unittest discover airdrop-alerts/tests`.
 ## Cheat alerts
 
 `cheat-alerts/cheat_alerts.py` runs about every 5 minutes, reads what was added to the server logs over SFTP and
-posts anything suspicious to a private, read-only Discord channel for admins. Quiet runs post nothing.
+posts anything suspicious to two private, read-only Discord channels. Quiet runs post nothing.
+
+- **#cheat-alerts** (admins can see it): alerts about normal players only.
+- **#admin-alerts** (owner only): alerts about admins, and admin activity. None of it shows up in #cheat-alerts.
 
 | Alert | Where it comes from |
 |---|---|
@@ -138,7 +141,7 @@ Admins are left out of the movement, skill, fire and demolition alerts. Killing 
 If the PvE towns are redrawn, update `PVE_TOWNS` here and in `airdrop-alerts/airdrop_alerts.py`.
 
 It needs no new secrets: it uses the status card's SFTP secrets and posts as PitBot with `DISCORD_BOT_TOKEN`.
-PitBot needs View Channel, Send Messages and Embed Links in the channel (variable `ALERTS_CHANNEL_ID` overrides the default).
+PitBot needs View Channel, Send Messages and Embed Links in both channels (variables `CHEAT_ALERTS_CHANNEL_ID` and `ADMIN_ALERTS_CHANNEL_ID` override the defaults).
 Player names and log lines go to Discord only. The run log shows counts, and the cache between runs holds log file
 names (dates) and byte offsets.
 
