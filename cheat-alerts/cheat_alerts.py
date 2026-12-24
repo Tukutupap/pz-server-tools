@@ -1,7 +1,8 @@
-"""Watch the PZ server logs and post anything suspicious to a private Discord channel.
+"""Watch the PZ server logs and post anything suspicious to private Discord channels.
 
 Every run reads only what was added to the logs since the last run (over SFTP), looks for the
-signs below and posts one message as PitBot. Quiet runs post nothing.
+signs below and posts as PitBot. Alerts about admins go to the admin channel only, alerts about
+everyone else to the cheat channel only. Quiet runs post nothing.
 
 This repo, its Actions logs and its caches are public, so player names, Steam IDs, IPs and log
 lines go to Discord only. The run log shows counts, and the state file holds log file names
@@ -10,10 +11,11 @@ lines go to Discord only. The run log shows counts, and the state file holds log
 Env (GitHub secrets/vars):
   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD - IndifferentBroccoli SFTP login (same as the status card)
   DISCORD_BOT_TOKEN - PitBot's token (same as the status channel name)
-  ALERTS_CHANNEL_ID - the private channel that gets the alerts
+  CHEAT_ALERTS_CHANNEL_ID - private channel for alerts about normal players
+  ADMIN_ALERTS_CHANNEL_ID - private channel for alerts about admins and what they do
   LOGS_DIR   - optional: log folder (default /server-data/Logs)
   STATE_FILE - optional: where the offsets are kept between runs
-  TEST_POST  - optional: 1 posts a short "monitor is on" message and stops
+  TEST_POST  - optional: 1 posts a short "monitor is on" message to both channels and stops
 """
 import calendar
 import json
@@ -45,6 +47,8 @@ TRAVEL_MIN_TILES_PER_S = 70
 SKILL_BURST_LEVELS = 8
 SKILL_BURST_WINDOW_S = 10 * 60
 DEMOLITION_MIN = 15
+
+CHEAT_CHANNEL, ADMIN_CHANNEL = "CHEAT_ALERTS_CHANNEL_ID", "ADMIN_ALERTS_CHANNEL_ID"
 
 RED, BLUE = 0xE74C3C, 0x3498DB
 MAX_LINES = 12          # per embed
@@ -119,7 +123,7 @@ def line_time(line):
 
 
 def collect(sftp, root, state, now):
-    """New lines per log type, the new state, and a function that loads joins (this boot, or all of them)."""
+    """New lines per log type, the new state, and a function that reads a log from its start (this boot, or all of them)."""
     offsets = state.get("offsets")
     logs, folders = list_logs(sftp, root, offsets)
     lines, new_offsets = defaultdict(list), {}
@@ -136,15 +140,15 @@ def collect(sftp, root, state, now):
             fresh = [l for l in fresh if (line_time(l) or 0) >= now - FIRST_RUN_LOOKBACK_S]
         lines[log_type(name)] += fresh
 
-    def connection_lines(everything):
+    def read_all(kind, everything=False):
         files = dict(logs)
         for folder in folders if everything else ():
             for name, where in list_folder(sftp, f"{root}/{folder}")[0].items():
                 files.setdefault(name, where)
-        return [line for name in sorted(files) if log_type(name) == "connections"
+        return [line for name in sorted(files) if log_type(name) == kind
                 for line in read_from(sftp, files[name][0], 0)[0]]
 
-    return lines, {"offsets": new_offsets}, connection_lines
+    return lines, {"offsets": new_offsets}, read_all
 
 
 # ---------- detecting ----------
@@ -166,14 +170,17 @@ def parse_connections(lines):
 
 
 def staff_names(joins, admin_lines):
-    """Players whose latest known role is above a normal player."""
-    role = {name: r for _, _, _, r, name in joins}
+    """Players whose latest known role, from joining or from a later access change, is above a normal player."""
+    roles = [(when or 0, name, role) for when, _, _, role, name in joins]
     for line in admin_lines:
-        m = re.search(r" granted (\w+) access level on (.+)\.$", line)
+        m = re.search(r"\] \S.*? granted (.+?) access level on (.+)\.$", line)
         if m:
-            role[m.group(2)] = m.group(1).lower()
-    return {n for n, r in role.items() if r.lower() not in ("", "user", "none", "player", "banned")}
+            roles.append((line_time(line) or 0, m.group(2), m.group(1)))
+    latest = {name: role.lower() for _, name, role in sorted(roles, key=lambda r: r[0])}
+    return {n for n, role in latest.items() if role not in ("", "user", "none", "player", "banned")}
 
+
+# Each alert is (time, text, who it is about).
 
 def anticheat(lines):
     groups = defaultdict(list)
@@ -183,7 +190,7 @@ def anticheat(lines):
         if m:
             groups[(m.group(2), m.group(1), m.group(4))].append((line_time(line), m.group(3)))
     return [(hits[-1][0], f"🚨 **{esc(name)}** set off the **{esc(check)}** check {times(len(hits))}"
-                          f" (action: {esc(action.lower())})\n　{esc(hits[-1][1])}")
+                          f" (action: {esc(action.lower())})\n　{esc(hits[-1][1])}", name)
             for (name, check, action), hits in groups.items()]
 
 
@@ -192,7 +199,7 @@ def duplicate_items(lines):
     if not hits:
         return []
     detail = hits[-1].split("Error: ", 1)[1].rstrip(".")
-    return [(line_time(hits[-1]), f"📦 Duplicate item IDs {times(len(hits))}. Could be duping or a mod bug.\n　{esc(detail)}")]
+    return [(line_time(hits[-1]), f"📦 Duplicate item IDs {times(len(hits))}. Could be duping or a mod bug.\n　{esc(detail)}", None)]
 
 
 def denied_joins(lines):
@@ -203,7 +210,7 @@ def denied_joins(lines):
         if m:
             out[m.groups()] += 1
             last[m.groups()] = line_time(line)
-    return [(last[k], f"⛔ **{esc(k[0])}** was refused {times(n)}: {k[1]}") for k, n in out.items()]
+    return [(last[k], f"⛔ **{esc(k[0])}** was refused {times(n)}: {k[1]}", k[0]) for k, n in out.items()]
 
 
 def pve_attacks(lines):
@@ -234,7 +241,7 @@ def pve_attacks(lines):
         did = " and ".join(filter(None, [f"hit **{esc(target)}** {times(hits)}" if hits else "",
                                          f"killed **{esc(target)}**" if killed else ""]))
         out.append((when, f"⚔️ **{esc(attacker)}** {did} in the **{town}** PvE town"
-                          + (f" ({esc(weapon)})" if weapon else "")))
+                          + (f" ({esc(weapon)})" if weapon else ""), attacker))
     return out
 
 
@@ -247,7 +254,7 @@ def fires_in_towns(lines, staff):
             if town:
                 n = groups.get((m.group(1), m.group(2), town), (0,))[0]
                 groups[(m.group(1), m.group(2), town)] = (n + 1, line_time(line))
-    return [(when, f"🔥 **{esc(name)}** threw {esc(item)} {times(n)} in the **{town}** PvE town")
+    return [(when, f"🔥 **{esc(name)}** threw {esc(item)} {times(n)} in the **{town}** PvE town", name)
             for (name, item, town), (n, when) in groups.items()]
 
 
@@ -257,7 +264,7 @@ def demolition(lines, staff):
         m = re.search(r'\] \S+ "([^"]*)" (?:destroyed|removed) .* at (-?\d+)(?:\.\d+)?,(-?\d+)', line)
         if m and m.group(1) not in staff:
             groups[m.group(1)].append((line_time(line), m.group(2), m.group(3)))
-    return [(hits[-1][0], f"🔨 **{esc(name)}** broke or removed {len(hits)} objects, last at {hits[-1][1]}, {hits[-1][2]}")
+    return [(hits[-1][0], f"🔨 **{esc(name)}** broke or removed {len(hits)} objects, last at {hits[-1][1]}, {hits[-1][2]}", name)
             for name, hits in groups.items() if len(hits) >= DEMOLITION_MIN]
 
 
@@ -286,7 +293,7 @@ def fast_travel(cmd_lines, perk_lines, staff):
             last[name] = (when, pos)
         else:
             last.pop(name, None)
-    return [(when, f"💨 **{esc(name)}** moved {tiles:.0f} tiles in {secs} s, from {a[0]}, {a[1]} to {b[0]}, {b[1]}")
+    return [(when, f"💨 **{esc(name)}** moved {tiles:.0f} tiles in {secs} s, from {a[0]}, {a[1]} to {b[0]}, {b[1]}", name)
             for name, (tiles, secs, a, b, when) in worst.items()]
 
 
@@ -304,7 +311,7 @@ def skill_bursts(lines, staff):
                 for _, perk, level in rows:
                     best[perk] = level
                 skills = ", ".join(f"{p} {l}" for p, l in best.items())
-                out.append((rows[-1][0], f"📈 **{esc(name)}** had {len(rows)} skill changes in a few minutes: {esc(skills)}"))
+                out.append((rows[-1][0], f"📈 **{esc(name)}** had {len(rows)} skill changes in a few minutes: {esc(skills)}", name))
                 break
     return out
 
@@ -322,10 +329,12 @@ def shared_accounts(new_joins, all_joins, staff):
         same_steam = sorted({j[4] for j in others if steam not in ("", "0") and j[1] == steam})
         same_ip = sorted({j[4] for j in others if ip not in ("", "null") and j[2] == ip} - set(same_steam))
         if same_steam:
-            out.append((when, f"👥 New player **{esc(name)}** uses the same Steam account as {names(same_steam)}"))
+            # An admin's second account is about the admin.
+            about = next((n for n in same_steam if n in staff), name)
+            out.append((when, f"👥 New player **{esc(name)}** uses the same Steam account as {names(same_steam)}", about))
         if same_ip:
             out.append((when, f"👥 New player **{esc(name)}** joined from the same internet connection as {names(same_ip)}"
-                              " (can be family or roommates)"))
+                              " (can be family or roommates)", name))
     return out
 
 
@@ -369,9 +378,10 @@ def hide_secrets(text):
     return re.sub(r"(changed option \w*(?:password|token|secret)\w*=).*", r"\1(hidden)", text, flags=re.I)
 
 
-def detect(lines, all_joins):
+def detect(lines, all_joins, admin_log):
+    """({kind: alerts about normal players}, {kind: alerts about admins}, admin activity)"""
     new_joins = parse_connections(lines["connections"])
-    staff = staff_names(all_joins, lines["admin"])
+    staff = staff_names(all_joins, admin_log)
     alerts = {
         "anti-cheat": anticheat(lines["user"]),
         "duplicate items": duplicate_items(lines["user"]),
@@ -383,7 +393,9 @@ def detect(lines, all_joins):
         "skill bursts": skill_bursts(lines["PerkLog"], staff),
         "shared accounts": shared_accounts(new_joins, all_joins, staff),
     }
-    return alerts, admin_actions(lines["admin"])
+    players = {k: [a for a in v if a[2] not in staff] for k, v in alerts.items()}
+    admins = {k: [a for a in v if a[2] in staff] for k, v in alerts.items()}
+    return players, admins, admin_actions(lines["admin"])
 
 
 # ---------- posting ----------
@@ -404,7 +416,7 @@ def names(items):
 def embed(title, color, rows):
     rows = sorted(rows, key=lambda r: r[0] or 0)
     shown = []
-    for when, text in rows[:MAX_LINES]:
+    for when, text, *_ in rows[:MAX_LINES]:
         text = text if len(text) <= MAX_LINE_CHARS else text[:MAX_LINE_CHARS].rstrip("\\*") + "…"
         shown.append((f"<t:{when}:t> " if when else "") + text)
     if len(rows) > MAX_LINES:
@@ -427,22 +439,27 @@ def build_embeds(alerts, admin):
     return embeds
 
 
-def post(embeds):
-    token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
-    channel = os.environ["ALERTS_CHANNEL_ID"].strip()
-    if not token:
-        sys.exit("::error::Secret DISCORD_BOT_TOKEN is not set")
-    try:
-        r = requests.post(f"https://discord.com/api/v10/channels/{channel}/messages",
-                          headers={"Authorization": f"Bot {token}",
-                                   "User-Agent": "DiscordBot (https://github.com/Tukutupap/pz-server-tools, 1.0)"},
-                          json={"embeds": embeds, "allowed_mentions": {"parse": []}}, timeout=20)
-    except requests.RequestException as e:
-        sys.exit(f"Discord post failed: {type(e).__name__}")
-    if r.status_code == 403:
-        sys.exit("::error::PitBot needs View Channel, Send Messages and Embed Links in the alerts channel")
-    if not r.ok:
-        sys.exit(f"Discord post failed: HTTP {r.status_code}")
+def post(variable, embeds):
+    """Send to the channel named by an env variable. Returns whether it arrived; says why not in the run log."""
+    for attempt in range(3):
+        if attempt:
+            time.sleep(5 * attempt)
+        try:
+            r = requests.post(f"https://discord.com/api/v10/channels/{os.environ[variable].strip()}/messages",
+                              headers={"Authorization": f"Bot {os.environ['DISCORD_BOT_TOKEN'].strip()}",
+                                       "User-Agent": "DiscordBot (https://github.com/Tukutupap/pz-server-tools, 1.0)"},
+                              json={"embeds": embeds, "allowed_mentions": {"parse": []}}, timeout=20)
+        except requests.RequestException as e:
+            problem = type(e).__name__
+            continue
+        if r.ok:
+            return True
+        problem = f"HTTP {r.status_code}"
+        if r.status_code in (403, 404):
+            problem = "PitBot needs View Channel, Send Messages and Embed Links there"
+            break
+    print(f"::error::Could not post to {variable}: {problem}")
+    return False
 
 
 # ---------- main ----------
@@ -459,25 +476,27 @@ def scan(state, now):
     root = (os.environ.get("LOGS_DIR") or "/server-data/Logs").rstrip("/")
     transport, sftp = connect()
     try:
-        lines, new_state, connection_lines = collect(sftp, root, state, now)
+        lines, new_state, read_all = collect(sftp, root, state, now)
         if not any(lines.values()):
             return None, new_state
         # Older boots are only needed to tell whether someone who just joined is new.
-        joins = parse_connections(connection_lines(everything=bool(parse_connections(lines["connections"]))))
-        return detect(lines, joins), new_state
+        joined = bool(parse_connections(lines["connections"]))
+        joins = parse_connections(read_all("connections", everything=joined))
+        return detect(lines, joins, read_all("admin")), new_state
     finally:
         transport.close()
 
 
 def main():
-    if not os.environ.get("ALERTS_CHANNEL_ID", "").strip():
-        print("::notice::Variable ALERTS_CHANNEL_ID is not set, nothing to do")
-        return
+    for name in ("DISCORD_BOT_TOKEN", CHEAT_CHANNEL, ADMIN_CHANNEL):
+        if not os.environ.get(name, "").strip():
+            sys.exit(f"::error::{name} is not set")
     if os.environ.get("TEST_POST") == "1":
-        post([{"title": "🟢 Cheat monitor is on", "color": 0x2ECC71,
-               "description": "Checks the server logs about every 5 minutes. No news means nothing was found."}])
-        print("Test message posted")
-        return
+        sent = [post(channel, [{"title": f"🟢 {what} alerts are on", "color": 0x2ECC71,
+                                "description": "Checks the server logs about every 5 minutes. "
+                                               "No news means nothing was found."}])
+                for channel, what in ((CHEAT_CHANNEL, "Cheat"), (ADMIN_CHANNEL, "Admin"))]
+        sys.exit(0 if all(sent) else 1)
     path = os.environ.get("STATE_FILE") or "cheat-alerts-state.json"
     state = load_state(path)
     for attempt in range(3):
@@ -490,18 +509,24 @@ def main():
                 print(f"::warning::Could not read the server logs: {type(e).__name__}")
                 return
             time.sleep(10 * (attempt + 1))
+    sent = []
     if result:
-        alerts, admin = result
-        print("Found: " + ", ".join(f"{k}={len(v)}" for k, v in alerts.items()) + f", admin activity={len(admin)}")
-        embeds = build_embeds(alerts, admin)
-        if embeds:
-            post(embeds)
-            print("Posted")
+        players, admins, activity = result
+        for channel, alerts, actions in ((CHEAT_CHANNEL, players, []), (ADMIN_CHANNEL, admins, activity)):
+            print(f"{channel}: " + ", ".join(f"{k}={len(v)}" for k, v in alerts.items())
+                  + f", admin activity={len(actions)}")
+            embeds = build_embeds(alerts, actions)
+            if embeds:
+                sent.append(post(channel, embeds))
     else:
         print("No new log lines")
-    # Saved last: if the post failed, the next run tries the same lines again.
-    with open(path, "w") as f:
-        json.dump(new_state, f, sort_keys=True)
+    # If nothing arrived, keep the old state so the next run tries again. If only one channel failed,
+    # move on: trying again would repeat the message in the other one.
+    if any(sent) or not sent:
+        with open(path, "w") as f:
+            json.dump(new_state, f, sort_keys=True)
+    if not all(sent):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
