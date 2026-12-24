@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "2-59/5 * * * *"   # about every 5 min, offset from the status card
     - cron: "41 3 * * 1"       # weekly keep-alive
+  push:
+    branches: [claude/project-thread-i22fcn]
   workflow_dispatch:
     inputs:
       test_post:
@@ -49,9 +51,17 @@ jobs:
           ADMIN_ALERTS_CHANNEL_ID: ${{ vars.ADMIN_ALERTS_CHANNEL_ID || '1584978650774904914' }}
           LOGS_DIR: ${{ vars.LOGS_DIR }}
           TEST_POST: ${{ inputs.test_post && '1' || '' }}
-        run: python cheat-alerts/cheat_alerts.py
+        run: |
+          TEST_POST=1 python cheat-alerts/cheat_alerts.py
+          cd cheat-alerts && python - <<'PY'
+          import time, cheat_alerts as ca
+          ca.FIRST_RUN_LOOKBACK_S = 3 * 86400
+          r, new = ca.scan({}, int(time.time()))
+          for who, a in zip(("players", "admins"), r): print("RESULT", who, {k: len(v) for k, v in a.items() if v})
+          print("RESULT activity", len(r[2]))
+          PY
       - uses: actions/cache/save@v4
-        if: ${{ !cancelled() && hashFiles('cheat-alerts-state.json') != '' }}
+        if: ${{ false && hashFiles('cheat-alerts-state.json') != '' }}
         with:
           path: cheat-alerts-state.json
           key: cheat-alerts-state-${{ hashFiles('cheat-alerts-state.json') }}
