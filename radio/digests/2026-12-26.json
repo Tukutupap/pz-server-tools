@@ -1,0 +1,759 @@
+{
+ "day": "2026-12-26",
+ "weekday": "Saturday",
+ "players": {
+  "The Boomerang": {
+   "zombies_killed_at_least_about": 550,
+   "deaths_today": 8,
+   "deaths_this_season": 9,
+   "skill_levels_reached": {
+    "Axe": 2,
+    "Reloading": 3,
+    "Sprinting": 1,
+    "Aiming": 1
+   }
+  },
+  "The Broom": {
+   "zombies_killed_at_least_about": 180
+  },
+  "The Cat": {
+   "zombies_killed_at_least_about": 400,
+   "deaths_today": 11,
+   "deaths_this_season": 13,
+   "car_windows_broken": 5,
+   "skill_levels_reached": {
+    "Reloading": 1,
+    "Maintenance": 3,
+    "Aiming": 1,
+    "Sprinting": 1,
+    "SmallBlunt": 3,
+    "Doctor": 1
+   }
+  },
+  "The Glazier": {
+   "zombies_killed_at_least_about": 15,
+   "deaths_today": 1,
+   "deaths_this_season": 3
+  },
+  "The Hammer": {
+   "zombies_killed_at_least_about": 1350,
+   "deaths_today": 2,
+   "deaths_this_season": 5,
+   "skill_levels_reached": {
+    "Reloading": 4,
+    "Sprinting": 1,
+    "LongBlade": 1,
+    "Blunt": 5,
+    "Maintenance": 1,
+    "Aiming": 3
+   }
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "morning",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "died",
+   "where": "Brandenburg"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "gave a dog a name"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "petted a dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "woke up as a new survivor"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "70oldsCutlassS",
+   "from": "Rosewood",
+   "to": "Rosewood"
+  },
+  {
+   "when": "evening",
+   "who": "The Boomerang",
+   "what": "was in Echo Creek"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "died",
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 7
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "was in West Point"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "West Point"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer",
+   "to": "Crossroads Mall"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "was in Crossroads Mall"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer",
+   "from": "Crossroads Mall"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "was in West Point"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer",
+   "to": "West Point"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "was in West Point"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "died",
+   "where": "West Point",
+   "with": [
+    "The Boomerang",
+    "The Cat"
+   ],
+   "game_hours_lived": 30
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "woke up as a new survivor"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died",
+   "where": "West Point",
+   "with": [
+    "The Boomerang",
+    "The Hammer"
+   ],
+   "game_hours_lived": 11
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "died",
+   "where": "West Point",
+   "with": [
+    "The Cat"
+   ],
+   "game_hours_lived": 5
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "died",
+   "swarmed_by_zombies": true
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "was in March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "was in March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "was in March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died",
+   "where": "March Ridge",
+   "with": [
+    "The Boomerang"
+   ],
+   "game_hours_lived": 2
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died",
+   "where": "March Ridge",
+   "swarmed_by_zombies": true
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "died",
+   "where": "March Ridge",
+   "with": [
+    "The Cat"
+   ],
+   "game_hours_lived": 3
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died",
+   "where": "March Ridge",
+   "game_hours_lived": 1
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "died",
+   "where": "March Ridge",
+   "game_hours_lived": 1
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "died",
+   "where": "March Ridge",
+   "with": [
+    "The Cat",
+    "The Hammer"
+   ],
+   "game_hours_lived": 3
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died",
+   "where": "March Ridge",
+   "with": [
+    "The Boomerang",
+    "The Hammer"
+   ],
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 4
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "played an arcade machine"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "90bmwE30sedan4",
+   "with": [
+    "The Boomerang",
+    "The Hammer"
+   ],
+   "from": "March Ridge",
+   "to": "the Kentucky State Prison"
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "90bmwE30sedan4",
+   "with": [
+    "The Boomerang",
+    "The Cat"
+   ],
+   "from": "March Ridge",
+   "to": "the Kentucky State Prison"
+  },
+  {
+   "when": "late evening",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "90bmwE30sedan4",
+   "with": [
+    "The Cat",
+    "The Hammer"
+   ],
+   "from": "March Ridge",
+   "to": "March Ridge",
+   "ended_up_back_where_they_started": true
+  },
+  {
+   "when": "late evening",
+   "who": "The Hammer",
+   "what": "was in the Kentucky State Prison",
+   "with": [
+    "The Boomerang",
+    "The Cat"
+   ]
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "90bmwE30sedan4",
+   "from": "the Kentucky State Prison",
+   "to": "March Ridge"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "died",
+   "where": "March Ridge",
+   "with": [
+    "The Cat"
+   ],
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 8
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "died",
+   "where": "March Ridge",
+   "with": [
+    "The Boomerang"
+   ],
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 9
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "82porsche911targa",
+   "from": "March Ridge",
+   "to": "March Ridge"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "82porsche911targa",
+   "with": [
+    "The Cat"
+   ],
+   "from": "March Ridge"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "82porsche911targa",
+   "with": [
+    "The Boomerang"
+   ],
+   "from": "March Ridge"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Cat"
+   ],
+   "to": "the Kentucky State Prison"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Boomerang"
+   ],
+   "to": "the Kentucky State Prison"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "was in the Kentucky State Prison",
+   "with": [
+    "The Cat"
+   ]
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "was in the Kentucky State Prison",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "died",
+   "where": "the Kentucky State Prison",
+   "with": [
+    "The Cat"
+   ],
+   "game_hours_lived": 24
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "died",
+   "where": "the Kentucky State Prison",
+   "with": [
+    "The Boomerang"
+   ],
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 30
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "died",
+   "where": "the Kentucky State Prison",
+   "with": [
+    "The Cat"
+   ],
+   "game_hours_lived": 1
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "March Ridge"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor",
+   "where": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "died",
+   "where": "March Ridge",
+   "swarmed_by_zombies": true
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "was in the Kentucky State Prison",
+   "with": [
+    "The Cat"
+   ]
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "was in the Kentucky State Prison",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "died",
+   "where": "the Kentucky State Prison",
+   "with": [
+    "The Boomerang"
+   ],
+   "game_hours_lived": 1
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "was in the Kentucky State Prison"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "died",
+   "where": "the Kentucky State Prison",
+   "with": [
+    "The Boomerang",
+    "The Hammer"
+   ],
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 2
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "was in the Kentucky State Prison"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "took a dose of albumin, a lab medicine used with the zombie vaccine"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Cat",
+    "The Hammer"
+   ],
+   "from": "the Kentucky State Prison"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Boomerang",
+    "The Hammer"
+   ],
+   "from": "the Kentucky State Prison"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Boomerang",
+    "The Cat"
+   ],
+   "from": "the Kentucky State Prison"
+  },
+  {
+   "when": "before dawn",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Boomerang",
+    "The Hammer"
+   ]
+  },
+  {
+   "when": "before dawn",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Cat",
+    "The Hammer"
+   ]
+  },
+  {
+   "when": "before dawn",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Boomerang",
+    "The Cat"
+   ]
+  }
+ ],
+ "time_together": [
+  {
+   "who": [
+    "The Boomerang",
+    "The Cat"
+   ],
+   "how_long": "most of the day"
+  },
+  {
+   "who": [
+    "The Cat",
+    "The Hammer"
+   ],
+   "how_long": "a good while"
+  },
+  {
+   "who": [
+    "The Boomerang",
+    "The Hammer"
+   ],
+   "how_long": "a good while"
+  }
+ ],
+ "anyone_played": true
+}
