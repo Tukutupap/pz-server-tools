@@ -87,6 +87,16 @@ class Digest(unittest.TestCase):
         self.assertEqual(rides[ALICE]["to"], "the Kentucky State Prison")
         self.assertTrue(rides[BOB]["ended_up_back_where_they_started"])
 
+    def test_picked_up_on_the_way(self):
+        out = build(ClientActionLog=[
+            car("01:00:00", "alice99", "Enter", 10130, 12801), car("01:04:00", "bobby99", "Enter", 9000, 12400),
+            car("01:06:00", "alice99", "Exit", 7640, 11850), car("01:06:05", "bobby99", "Exit", 7641, 11850)])
+        self.assertEqual([e["with"] for e in out["events_in_order"]], [[BOB], [ALICE]])
+
+    def test_moving_the_car_is_not_a_ride(self):
+        self.assertEqual(build(ClientActionLog=[car("01:00:00", "alice99", "Enter", 10130, 12801),
+                                                car("01:04:00", "alice99", "Exit", 10150, 12801)])["events_in_order"], [])
+
     def test_killed_by_player(self):
         out = build(pvp=[f'{at("01:06:00")}[INFO] Kill: "bobby99" (11654,6864,0) killed "alice99" (11655,6864,0).'],
                     PerkLog=[perk("01:06:01", "alice99", 11655, 6864, "[Died]")])

@@ -144,11 +144,12 @@ def build(lines, players, start, end):
                 stays[-1][2] = when
             else:
                 stays.append([where, when, when, x, y])
-        previous = None
+        previous, left = None, 0
         for where, first, last, x, y in stays:
-            if where and where != previous and last - first >= STAY_MIN_S:
-                add(first, name, "was in " + where, with_=near(name, first, x, y))
-                previous = where
+            if where and last - first >= STAY_MIN_S:
+                if where != previous or first - left > 3600:
+                    add(first, name, "was in " + where, with_=near(name, first, x, y))
+                previous, left = where, last
 
     # Zombie hits, kills between players.
     hits, killed_by = defaultdict(list), {}
@@ -197,14 +198,29 @@ def build(lines, players, start, end):
         elif name in inside_now:
             when, x0, y0, vehicle = inside_now.pop(name)
             rides.append((when, name, vehicle, (x0, y0), (x, y), line_time(line)))
-    for when, name, vehicle, a, b, out in rides:
-        others = [r for r in rides if r[1] != name and r[2] == vehicle and abs(r[0] - when) <= 180
-                  and math.dist(r[3], a) <= 40]
-        # A passenger the game puts back where they got in still took part in a ride that went somewhere.
-        if math.dist(a, b) >= 150 or any(math.dist(r[3], r[4]) >= 150 for r in others):
-            add(when, name, "got into a vehicle", vehicle=vehicle, with_=sorted({players[r[1]] for r in others}),
-                from_=place(name, *a), to=place(name, *b),
-                ended_up_back_where_they_started=math.dist(a, b) < 50 or None)
+    def shared(one, other):
+        """Got in together, or one was picked up on the way and they got out together."""
+        return other[1] != one[1] and other[2] == one[2] and (
+            (abs(other[0] - one[0]) <= 180 and math.dist(other[3], one[3]) <= 40)
+            or (other[0] <= one[5] and one[0] <= other[5]
+                and abs(other[5] - one[5]) <= 60 and math.dist(other[4], one[4]) <= NEARBY_TILES))
+
+    last_ride = {}
+    for ride in rides:
+        when, name, vehicle, a, b, out = ride
+        others = [r for r in rides if shared(ride, r)]
+        if math.dist(a, b) < 150:
+            # Usually just moving the car. But a passenger the game puts back where they got in still took part
+            # in a ride that went somewhere, unless they got back in for the real one.
+            again = any(r[1] == name and r[2] == vehicle and 0 < r[0] - when <= 300 for r in rides)
+            if again or not any(math.dist(r[3], r[4]) >= 150 for r in others):
+                continue
+        more = {"vehicle": vehicle, "with_": sorted({players[r[1]] for r in others}),
+                "from_": place(name, *a), "to": place(name, *b),
+                "ended_up_back_where_they_started": math.dist(a, b) < 50 or None}
+        if last_ride.get(name) != more:
+            add(when, name, "got into a vehicle", **more)
+        last_ride[name] = more
 
     # Small things worth a line.
     windows, kills, seen = Counter(), defaultdict(Counter), set()
