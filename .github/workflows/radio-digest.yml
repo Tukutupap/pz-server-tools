@@ -1,6 +1,8 @@
 name: Pit Radio fact sheet
 
 on:
+  push:
+    branches: [claude/project-thread-bo9dot]
   schedule:
     - cron: "11 11 * * *"    # daily, 6:11 AM New York (7:11 AM in summer), after the 6 AM end of the day
     - cron: "5 3 * * 1"      # weekly keep-alive
