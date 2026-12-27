@@ -68,45 +68,8 @@
   },
   {
    "when": "afternoon",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "76chevyBlazer"
-  },
-  {
-   "when": "afternoon",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "76chevyBlazer"
-  },
-  {
-   "when": "afternoon",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "76chevyBlazer"
-  },
-  {
-   "when": "afternoon",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "76chevyBlazer"
-  },
-  {
-   "when": "afternoon",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "76chevyBlazer"
-  },
-  {
-   "when": "afternoon",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "76chevyBlazer"
-  },
-  {
-   "when": "afternoon",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "76chevyBlazer"
+   "who": "The Broom",
+   "what": "was in Rosewood"
   },
   {
    "when": "afternoon",
@@ -128,6 +91,11 @@
    "when": "afternoon",
    "who": "The Glazier",
    "what": "woke up as a new survivor"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
   },
   {
    "when": "afternoon",
@@ -411,19 +379,6 @@
     "The Hammer"
    ],
    "from": "March Ridge",
-   "to": "March Ridge",
-   "ended_up_back_where_they_started": true
-  },
-  {
-   "when": "late evening",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "90bmwE30sedan4",
-   "with": [
-    "The Boomerang",
-    "The Hammer"
-   ],
-   "from": "March Ridge",
    "to": "the Kentucky State Prison"
   },
   {
@@ -501,22 +456,6 @@
    "who": "The Cat",
    "what": "woke up as a new survivor",
    "where": "March Ridge"
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "82porsche911targa",
-   "from": "March Ridge",
-   "to": "March Ridge"
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "82porsche911targa",
-   "from": "March Ridge",
-   "to": "March Ridge"
   },
   {
    "when": "after midnight",
@@ -727,45 +666,6 @@
   {
    "when": "after midnight",
    "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon",
-   "with": [
-    "The Boomerang",
-    "The Hammer"
-   ],
-   "from": "the Kentucky State Prison",
-   "to": "the Kentucky State Prison",
-   "ended_up_back_where_they_started": true
-  },
-  {
-   "when": "after midnight",
-   "who": "The Hammer",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon",
-   "with": [
-    "The Boomerang",
-    "The Cat"
-   ],
-   "from": "the Kentucky State Prison",
-   "to": "the Kentucky State Prison",
-   "ended_up_back_where_they_started": true
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon",
-   "with": [
-    "The Boomerang",
-    "The Hammer"
-   ],
-   "from": "the Kentucky State Prison",
-   "to": "the Kentucky State Prison",
-   "ended_up_back_where_they_started": true
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
    "what": "took a dose of albumin, a lab medicine used with the zombie vaccine"
   },
   {
@@ -788,19 +688,6 @@
     "The Boomerang",
     "The Hammer"
    ],
-   "from": "the Kentucky State Prison",
-   "to": "the Kentucky State Prison",
-   "ended_up_back_where_they_started": true
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon",
-   "with": [
-    "The Boomerang",
-    "The Hammer"
-   ],
    "from": "the Kentucky State Prison"
   },
   {
@@ -813,39 +700,6 @@
     "The Cat"
    ],
    "from": "the Kentucky State Prison"
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon",
-   "with": [
-    "The Boomerang",
-    "The Hammer"
-   ],
-   "ended_up_back_where_they_started": true
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon",
-   "with": [
-    "The Boomerang",
-    "The Hammer"
-   ],
-   "ended_up_back_where_they_started": true
-  },
-  {
-   "when": "after midnight",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon",
-   "with": [
-    "The Boomerang",
-    "The Hammer"
-   ],
-   "ended_up_back_where_they_started": true
   },
   {
    "when": "before dawn",
@@ -876,12 +730,6 @@
     "The Boomerang",
     "The Cat"
    ]
-  },
-  {
-   "when": "before dawn",
-   "who": "The Cat",
-   "what": "got into a vehicle",
-   "vehicle": "49powerWagon"
   }
  ],
  "time_together": [
