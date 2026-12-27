@@ -1,0 +1,310 @@
+"""Turn one day of server logs into an anonymous fact sheet for The Pit Radio.
+
+A "day" runs from 6 AM to 6 AM New York time, so a late night stays in one episode.
+
+This repo is public, so the fact sheet must be safe to read by any player:
+  - players appear under their season nickname, never their name or Steam ID
+  - places are towns and well-known landmarks only, never coordinates
+  - a landmark is left out for anyone who has logged off near it (it could be a base)
+  - times are only "evening", "late at night" and so on
+  - nothing about stashes, airdrops, chat, staff accounts or admin powers
+
+radio/players.json links a keyed hash of each username to a nickname. The key is the bot token,
+so the hashes can't be turned back into names. If the token ever changes, the job stops instead of
+mixing people up.
+
+Env: SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD, DISCORD_BOT_TOKEN,
+     DIGEST_DATE - optional: the day to cover, YYYY-MM-DD (default: the last full day)
+"""
+import hashlib
+import hmac
+import json
+import math
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from logs import fetch, join_times, line_time
+
+HERE = Path(__file__).parent
+PLAYERS = HERE / "players.json"
+NEW_YORK = ZoneInfo("America/New_York")
+DAY_STARTS = 6
+
+# name, x, y, radius in tiles, town or landmark
+PLACES = [(n, x, y, r, "town") for n, x, y, r in [
+    ("West Point", 11654, 6864, 600), ("Riverside", 6300, 5400, 600), ("Muldraugh", 10754, 9926, 700),
+    ("Brandenburg", 2056, 6070, 500), ("Ekron", 634, 9746, 450), ("Irvington", 2427, 14185, 600),
+    ("Echo Creek", 3589, 10952, 350), ("Louisville", 13077, 2238, 1700), ("March Ridge", 10130, 12801, 500),
+    ("Fallas Lake", 7253, 8279, 350), ("Rosewood", 8159, 11661, 380), ("Valley Station", 13447, 5278, 450)]]
+PLACES += [(n, x, y, r, "landmark") for n, x, y, r in [
+    ("the Kentucky State Prison", 7640, 11850, 320), ("Crossroads Mall", 13936, 5832, 220),
+    ("the Irvington Speedway", 928, 13044, 250), ("the Louisville airport", 15466, 2914, 500),
+    ("the Muldraugh trainyard", 11651, 9890, 200), ("McCoy's Logging", 10321, 9331, 200)]]
+BASE_RADIUS = 500
+BACK_SOON_S = 30 * 60      # a shorter absence is a crash or a reconnect, not a place to sleep
+
+STAY_MIN_S = 3 * 60        # shorter visits are just driving through
+NEARBY_TILES = 60
+NOTES = {
+    "CompanionDogs.rename": "gave a dog a name",
+    "CompanionDogs.pet": "petted a dog",
+    "ProjectArcade.PayCoins": "played an arcade machine",
+    "ZVirusVaccine42BETA.TakeAlbumin": "took a dose of albumin, a lab medicine used with the zombie vaccine",
+    "SnackTime89.OpenMysteryBox": "opened a mystery snack box",
+}
+
+
+def day_bounds(day):
+    start = datetime(day.year, day.month, day.day, DAY_STARTS, tzinfo=NEW_YORK)
+    nxt = day + timedelta(days=1)
+    return int(start.timestamp()), int(datetime(nxt.year, nxt.month, nxt.day, DAY_STARTS, tzinfo=NEW_YORK).timestamp())
+
+
+def part_of_day(when):
+    hour = datetime.fromtimestamp(when, NEW_YORK).hour
+    for limit, label in ((4, "after midnight"), (6, "before dawn"), (12, "morning"), (17, "afternoon"),
+                         (21, "evening"), (24, "late evening")):
+        if hour < limit:
+            return label
+
+
+def place_at(x, y):
+    """(name, kind) or None"""
+    best = min(PLACES, key=lambda p: math.hypot(p[1] - x, p[2] - y) / p[3])
+    return (best[0], best[4]) if math.hypot(best[1] - x, best[2] - y) <= best[3] else None
+
+
+def about(n):
+    """A loose number."""
+    return n if n < 20 else round(n, -1) if n < 300 else round(n / 50) * 50
+
+
+def positions(cmd):
+    """{username: [(time, x, y)]}"""
+    out = defaultdict(list)
+    for line in cmd:
+        m = re.search(r'\] \S+ "([^"]*)" \S+ @ (-?\d+),(-?\d+),', line)
+        if m and (m.group(2), m.group(3)) != ("0", "0"):
+            out[m.group(1)].append((line_time(line), int(m.group(2)), int(m.group(3))))
+    return out
+
+
+def logoff_points(user_log, connections):
+    """{username: [(x, y)]} for every log off that wasn't followed by a quick return."""
+    joins = defaultdict(list)
+    for line in connections:
+        m = re.search(r' username="([^"]*)"', line)
+        if m and 'event="fully-connected"' in line:
+            joins[m.group(1)].append(line_time(line))
+    out = defaultdict(list)
+    for line in user_log:
+        m = re.search(r'"([^"]*)" disconnected player \((-?\d+),(-?\d+),', line)
+        if m:
+            when = line_time(line)
+            if not any(when <= t <= when + BACK_SOON_S for t in joins[m.group(1)]):
+                out[m.group(1)].append((int(m.group(2)), int(m.group(3))))
+    return out
+
+
+def build(lines, players, start, end):
+    """The fact sheet. players: {username: label}; anyone not in it is left out."""
+    homes = logoff_points(lines["user"], lines["connections"])
+
+    def inside(rows):
+        return [l for l in rows if start <= line_time(l) < end]
+
+    def place(name, x, y):
+        found = place_at(x, y)
+        if found and found[1] == "landmark" and any(math.dist((x, y), h) <= BASE_RADIUS for h in homes[name]):
+            return None
+        return found and found[0]
+
+    track = {n: rows for n, rows in positions(inside(lines["cmd"])).items() if n in players}
+    events, facts = [], {}
+
+    def add(when, name, what, **more):
+        events.append((when, {"when": part_of_day(when), "who": players[name], "what": what,
+                              **{k: v for k, v in more.items() if v not in (None, [], 0)}}))
+
+    def near(name, when, x, y):
+        return sorted(players[o] for o, rows in track.items() if o != name
+                      and any(abs(t - when) <= 120 and math.dist((x, y), (a, b)) <= NEARBY_TILES for t, a, b in rows))
+
+    # Where people went.
+    for name, rows in track.items():
+        stays = []
+        for when, x, y in rows:
+            where = place(name, x, y)
+            if stays and stays[-1][0] == where and when - stays[-1][2] <= 1800:
+                stays[-1][2] = when
+            else:
+                stays.append([where, when, when, x, y])
+        previous = None
+        for where, first, last, x, y in stays:
+            if where and where != previous and last - first >= STAY_MIN_S:
+                add(first, name, "was in " + where, with_=near(name, first, x, y))
+                previous = where
+
+    # Zombie hits, kills between players.
+    hits, killed_by = defaultdict(list), {}
+    for line in inside(lines["pvp"]):
+        m = re.search(r'hit target="([^"]*)" .*weapon="zombie"', line)
+        if m:
+            hits[m.group(1)].append(line_time(line))
+        m = re.search(r'Kill: "([^"]*)" \([^)]*\) killed "([^"]*)"', line)
+        if m:
+            killed_by[m.group(2)] = (line_time(line), m.group(1))
+
+    # Deaths, new characters, skills.
+    skills, season_deaths = defaultdict(dict), Counter()
+    for line in lines["PerkLog"]:
+        m = re.search(r"\] \[\w+\]\[(.*?)\]\[(-?\d+),(-?\d+),-?\d+\]\[(.+?)\](.*)", line)
+        if not m or m.group(1) not in players or line_time(line) >= end:
+            continue
+        name, x, y, what, rest = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5)
+        when = line_time(line)
+        season_deaths[name] += what == "Died"
+        if when < start:
+            continue
+        if what == "Died":
+            lived = re.search(r"Hours Survived: (\d+)", rest)
+            killer = killed_by.get(name, (0, None))
+            add(when, name, "died", where=place(name, x, y), with_=near(name, when, x, y),
+                swarmed_by_zombies=sum(when - 120 <= t <= when for t in hits[name]) >= 10 or None,
+                killed_by=players.get(killer[1]) if abs(when - killer[0]) <= 30 else None,
+                game_hours_lived=int(lived.group(1)) if lived else None)
+        elif what.startswith("Created Player"):
+            add(when, name, "woke up as a new survivor", where=place(name, x, y))
+        elif what == "Level Changed":
+            level = re.match(r"\[(\w+)\]\[(\d+)\]", rest)
+            if level:
+                skills[name][level.group(1)] = int(level.group(2))
+
+    # Rides. Everyone who gets into the same kind of vehicle at the same spot rode together.
+    rides, inside_now = [], {}
+    for line in inside(lines["ClientActionLog"]):
+        m = re.search(r"\] \[\w+\]\[IS(Enter|Exit)Vehicle\]\[(.*?)\]\[(-?\d+),(-?\d+),-?\d+\]\[(\w+)\]", line)
+        if not m or m.group(2) not in players:
+            continue
+        action, name, x, y, vehicle = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5)
+        if action == "Enter":
+            inside_now[name] = (line_time(line), x, y, vehicle)
+        elif name in inside_now:
+            when, x0, y0, vehicle = inside_now.pop(name)
+            rides.append((when, name, vehicle, (x0, y0), (x, y), line_time(line)))
+    for when, name, vehicle, a, b, out in rides:
+        others = [r for r in rides if r[1] != name and r[2] == vehicle and abs(r[0] - when) <= 180
+                  and math.dist(r[3], a) <= 40]
+        # A passenger the game puts back where they got in still took part in a ride that went somewhere.
+        if math.dist(a, b) >= 150 or any(math.dist(r[3], r[4]) >= 150 for r in others):
+            add(when, name, "got into a vehicle", vehicle=vehicle, with_=sorted({players[r[1]] for r in others}),
+                from_=place(name, *a), to=place(name, *b),
+                ended_up_back_where_they_started=math.dist(a, b) < 50 or None)
+
+    # Small things worth a line.
+    windows, kills, seen = Counter(), defaultdict(Counter), set()
+    for line in inside(lines["cmd"]):
+        m = re.search(r'\] \S+ "([^"]*)" (\S+) @ ', line)
+        if not m or m.group(1) not in players:
+            continue
+        name, command = m.groups()
+        if command in NOTES and (name, command) not in seen:
+            add(line_time(line), name, NOTES[command])
+        if command in NOTES and command != "CompanionDogs.rename":
+            seen.add((name, command))
+        windows[name] += command == "vehicle.damageWindow"
+        if command in ("KillCount.kills", "DailyChallengeSystem.reportWeaponKill"):
+            kills[name][command] += 1
+    for line in inside(lines["map"]):
+        m = re.search(r"\] (?:\S+ )?\"?(.+?)\"? threw Base\.Molotov at", line)
+        if m and m.group(1) in players:
+            add(line_time(line), m.group(1), "threw a molotov")
+
+    active = set(track) | {n for n in kills}
+    for name in active:
+        # The two counters disagree a little, so use the lower one.
+        killed = min(kills[name][c] for c in ("KillCount.kills", "DailyChallengeSystem.reportWeaponKill"))
+        facts[players[name]] = {k: v for k, v in {
+            "zombies_killed_at_least_about": about(killed),
+            "deaths_today": sum(e["who"] == players[name] and e["what"] == "died" for _, e in events),
+            "deaths_this_season": season_deaths[name],
+            "car_windows_broken": windows[name] if windows[name] >= 5 else 0,
+            # A long list means skills were restored or handed out, not earned in a day.
+            "skill_levels_reached": skills[name] if len(skills[name]) <= 8 else {},
+        }.items() if v}
+
+    # Who spent time together.
+    together = Counter()
+    spots = {n: {t // 60: (x, y) for t, x, y in rows} for n, rows in track.items()}
+    for a in spots:
+        for b in spots:
+            if a < b:
+                together[a, b] = sum(math.dist(p, spots[b][t]) <= NEARBY_TILES for t, p in spots[a].items() if t in spots[b])
+    events.sort(key=lambda e: e[0])
+    return {
+        "players": dict(sorted(facts.items())),
+        "events_in_order": [{k.rstrip("_"): v for k, v in e.items()} for _, e in events],
+        "time_together": [{"who": sorted((players[a], players[b])),
+                           "how_long": "most of the day" if n >= 180 else "a good while" if n >= 45 else "a short while"}
+                          for (a, b), n in together.most_common() if n >= 5],
+    }
+
+
+def player_id(name):
+    return hmac.new(os.environ["DISCORD_BOT_TOKEN"].strip().encode(), name.encode(), hashlib.sha256).hexdigest()[:16]
+
+
+def label_players(names, book):
+    """{username: label}. Adds newcomers to the book. names: in order of first join.
+
+    book["players"] is {id: nickname}; null is a newcomer without a nickname, false is a staff account to leave out.
+    book["first"] names the first joiners of the season, used once, when there are no players yet.
+    """
+    known = book["players"]
+    ids = {name: player_id(name) for name in names}
+    if known and not any(i in known for i in ids.values()):
+        sys.exit("::error::No known player matches. Did the bot token change? Nothing was written.")
+    if not known:
+        for name, nickname in zip(names, book.pop("first", [])):
+            known[ids[name]] = nickname
+    for name in names:
+        known.setdefault(ids[name], None)
+    unnamed = [i for i, nickname in known.items() if nickname is None]
+    return {name: known[i] or f"Newcomer {unnamed.index(i) + 1}" for name, i in ids.items() if known[i] is not False}
+
+
+def main():
+    wanted_day = os.environ.get("DIGEST_DATE", "").strip()
+    now = datetime.now(NEW_YORK)
+    day = (datetime.strptime(wanted_day, "%Y-%m-%d").date() if wanted_day
+           else (now - timedelta(days=1, hours=DAY_STARTS)).date())
+    start, end = day_bounds(day)
+    if end > now.timestamp():
+        sys.exit(f"::error::{day} isn't over yet")
+    book = json.loads(PLAYERS.read_text())
+    season = int(datetime.fromisoformat(book["season_start"]).timestamp())
+    lines = fetch({"connections": season, "user": season, "PerkLog": season,
+                   "cmd": start, "pvp": start, "ClientActionLog": start, "map": start})
+    joined = [n for n, t in sorted(join_times(lines["connections"]).items(), key=lambda j: j[1]) if t < end]
+    players = label_players(joined, book) if joined else {}
+    digest = {"day": str(day), "weekday": day.strftime("%A"), **build(lines, players, start, end)}
+    digest["anyone_played"] = bool(digest["players"])
+    PLAYERS.write_text(json.dumps(book, indent=2, ensure_ascii=False) + "\n")
+    out = HERE / "digests" / f"{day}.json"
+    out.write_text(json.dumps(digest, indent=1, ensure_ascii=False) + "\n")
+    print(f"{day}: {len(digest['players'])} players, {len(digest['events_in_order'])} events")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:  # a traceback could print player data in the public run log
+        tb = e.__traceback__
+        while tb and tb.tb_next:
+            tb = tb.tb_next
+        sys.exit(f"::error::Unexpected {type(e).__name__} at line {tb.tb_lineno if tb else '?'}")
