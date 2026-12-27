@@ -118,6 +118,14 @@ The area names come from the `[locations]` list in `mod_storage/thepitairdrops/a
 If the mod's drop interval or crate lifetime changes, update the constants at the top of the script.
 Tests: `python -m unittest discover airdrop-alerts/tests`.
 
+## Announcements in #general
+
+When PitBot posts a new airdrop, Pit Radio episode or weekly leaderboard, the same job adds one line with a link in #general
+(`announce/announce.py`). Later edits of a post stay quiet, and nobody gets pinged. Posts made by hand aren't announced.
+
+If the line can't be sent, the job shows a warning and carries on. PitBot needs View Channel and Send Messages in #general.
+The variable `GENERAL_CHANNEL_ID` overrides the default channel. Tests: `python -m unittest discover announce/tests`.
+
 ## Cheat alerts
 
 `cheat-alerts/cheat_alerts.py` runs about every 5 minutes, reads what was added to the server logs over SFTP and

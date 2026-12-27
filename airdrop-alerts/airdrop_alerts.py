@@ -13,6 +13,7 @@ Env (GitHub secrets/vars):
   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD - IndifferentBroccoli SFTP login (same as the status card)
   DISCORD_BOT_TOKEN - PitBot's token (same as the status channel name)
   EVENTS_CHANNEL_ID - optional: channel that gets the posts (default #events)
+  GENERAL_CHANNEL_ID - optional: channel that gets a line with a link to each new post (default #general)
   LOCATIONS_PATH - optional: the drop list on the server
   LOGS_DIR   - optional: log folder (default /server-data/Logs)
   STATE_FILE - optional: where the position in the log and the open drop are kept between runs
@@ -29,6 +30,9 @@ import time
 
 import paramiko
 import requests
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "announce"))
+from announce import announce  # noqa: E402
 
 DEFAULT_CHANNEL = "1047644814189019207"  # #events
 FIRST_RUN_LOOKBACK_S = 15 * 60
@@ -233,13 +237,16 @@ def build_embed(drop):
     return {"title": "📦 Airdrop over", "color": GREY, "description": f"{ending}\n\nIt was {place}."}
 
 
+def events_channel():
+    return os.environ.get("EVENTS_CHANNEL_ID", "").strip() or DEFAULT_CHANNEL
+
+
 def send(embed, message=None):
     """Post, or edit the given message. Returns the message id, or None if that message was deleted."""
     token = os.environ.get("DISCORD_BOT_TOKEN", "").strip()
     if not token:
         sys.exit("::error::Secret DISCORD_BOT_TOKEN is not set")
-    channel = os.environ.get("EVENTS_CHANNEL_ID", "").strip() or DEFAULT_CHANNEL
-    url = f"https://discord.com/api/v10/channels/{channel}/messages" + (f"/{message}" if message else "")
+    url = f"https://discord.com/api/v10/channels/{events_channel()}/messages" + (f"/{message}" if message else "")
     try:
         r = requests.request("PATCH" if message else "POST", url,
                              headers={"Authorization": f"Bot {token}",
@@ -267,6 +274,8 @@ def publish(drops, before):
         elif still_open:
             drop["message"] = send(build_embed(drop))
             print(f"Posted a drop: {drop['status']}")
+            news = "An airdrop is on its way" if drop["status"] == "marked" else "An airdrop has landed"
+            announce(f"📦 {news}. Details:", events_channel(), drop["message"])
     last = drops[-1] if drops else None
     return last if last and last["status"] in ("marked", "landed") else None
 

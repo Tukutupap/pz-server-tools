@@ -92,7 +92,8 @@ class Reading(unittest.TestCase):
 
 class Publishing(unittest.TestCase):
     def test_post_edit_and_close(self):
-        with mock.patch.object(a, "send", side_effect=lambda e, m=None: m or "77") as send, mock.patch("builtins.print"):
+        with mock.patch.object(a, "send", side_effect=lambda e, m=None: m or "77") as send, mock.patch("builtins.print"), \
+                mock.patch.object(a, "announce") as announce:
             drop = a.publish(a.follow([MARKED], None, T), None)
             self.assertEqual(drop["message"], "77")
             self.assertEqual(a.publish(a.follow([], drop, T), drop), drop)
@@ -101,11 +102,13 @@ class Publishing(unittest.TestCase):
             self.assertEqual(send.call_args.args[1], "77")
             self.assertIsNone(a.publish(a.follow([LOOTED], landed, T), landed))
             self.assertEqual(send.call_count, 3)
+            announce.assert_called_once_with("📦 An airdrop is on its way. Details:", a.DEFAULT_CHANNEL, "77")
 
     def test_drop_that_is_already_over_is_not_posted(self):
-        with mock.patch.object(a, "send") as send:
+        with mock.patch.object(a, "send") as send, mock.patch.object(a, "announce") as announce:
             self.assertIsNone(a.publish(a.follow([MARKED, NODROP], None, T), None))
             send.assert_not_called()
+            announce.assert_not_called()
 
     def test_no_player_names(self):
         for d in a.follow([MARKED, NODROP], None, T):

@@ -35,6 +35,7 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           EVENTS_CHANNEL_ID: ${{ vars.EVENTS_CHANNEL_ID }}
+          GENERAL_CHANNEL_ID: ${{ vars.GENERAL_CHANNEL_ID }}
           LEADERBOARD_PATH: ${{ vars.LEADERBOARD_PATH }}
         run: python leaderboard/post_leaderboard.py
 
