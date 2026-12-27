@@ -1,6 +1,8 @@
 name: Pit Radio episode
 
 on:
+  push:
+    branches: [claude/project-thread-bo9dot]
   workflow_dispatch:
     inputs:
       day:
@@ -52,7 +54,7 @@ jobs:
           LOGS_DIR: ${{ vars.LOGS_DIR }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           RADIO_CHANNEL_ID: ${{ vars.RADIO_CHANNEL_ID || '1586755602435022888' }}
-          EPISODE_DATE: ${{ inputs.day }}
+          EPISODE_DATE: "2026-12-26"
           EPISODE_TEXT: ${{ inputs.episode }}
           NICKNAMES: ${{ inputs.nicknames }}
           CHARACTERS: ${{ inputs.characters }}
