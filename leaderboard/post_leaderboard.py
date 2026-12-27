@@ -10,6 +10,7 @@ Env (GitHub secrets/vars):
   SFTP_HOST, SFTP_PORT, SFTP_USER, SFTP_PASSWORD - IndifferentBroccoli SFTP login (same as the status card)
   DISCORD_BOT_TOKEN - PitBot's token (same as the status channel name)
   EVENTS_CHANNEL_ID - optional: channel that gets the post (default #events)
+  GENERAL_CHANNEL_ID - optional: channel that gets a line with a link to the post (default #general)
   LEADERBOARD_PATH  - optional: path of auto_backup.txt
 """
 import os
@@ -19,6 +20,9 @@ import time
 
 import paramiko
 import requests
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "announce"))
+from announce import announce  # noqa: E402
 
 DEFAULT_PATH = ("/server-data/mod_storage/obnoxdynamicchallengesb42/"
                 "DailyChallengeSystem/pzserver/auto_backup.txt")
@@ -174,6 +178,7 @@ def main():
         print(f"Discord post failed: HTTP {r.status_code}", file=sys.stderr)
         sys.exit(1)
     print("Leaderboard posted")
+    announce("🏆 This week's challenge leaderboard is up:", channel, r.json()["id"])
 
 
 if __name__ == "__main__":

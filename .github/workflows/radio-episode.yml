@@ -52,6 +52,7 @@ jobs:
           LOGS_DIR: ${{ vars.LOGS_DIR }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           RADIO_CHANNEL_ID: ${{ vars.RADIO_CHANNEL_ID || '1586755602435022888' }}
+          GENERAL_CHANNEL_ID: ${{ vars.GENERAL_CHANNEL_ID }}
           EPISODE_DATE: ${{ inputs.day }}
           EPISODE_TEXT: ${{ inputs.episode }}
           NICKNAMES: ${{ inputs.nicknames }}

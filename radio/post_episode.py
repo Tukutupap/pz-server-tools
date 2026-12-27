@@ -8,6 +8,7 @@ Env: EPISODE_DATE (YYYY-MM-DD, the day the episode covers), EPISODE_TEXT (empty:
      NICKNAMES - optional JSON, {"Newcomer 1": "The Lamplighter"}
      CHARACTERS - optional new content for CHARACTERS.md
      CHECK_ONLY - 1 runs the checks and stops
+     GENERAL_CHANNEL_ID - optional: channel that gets a line with a link to each new episode (default #general)
      RADIO_CHANNEL_ID, DISCORD_BOT_TOKEN, SFTP_* as in the other jobs
 """
 import json
@@ -21,6 +22,9 @@ from pathlib import Path
 import requests
 
 from logs import fetch, join_times
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "announce"))
+from announce import announce  # noqa: E402
 
 HERE = Path(__file__).parent
 PLAYERS, POSTED, CHARACTERS = HERE / "players.json", HERE / "posted.json", HERE / "CHARACTERS.md"
@@ -109,13 +113,16 @@ def main():
         return
 
     posted = json.loads(POSTED.read_text()) if POSTED.exists() else {}
-    posted[day] = send(os.environ["RADIO_CHANNEL_ID"].strip(), posted.get(day),
+    channel, is_new = os.environ["RADIO_CHANNEL_ID"].strip(), day not in posted
+    posted[day] = send(channel, posted.get(day),
                        {"title": f"📻 {title}", "description": body, "color": COLOR})
     POSTED.write_text(json.dumps(posted, indent=1) + "\n")
     path.write_text(text + "\n")
     PLAYERS.write_text(json.dumps(book, indent=2, ensure_ascii=False) + "\n")
     if characters:
         CHARACTERS.write_text(characters + "\n")
+    if is_new:
+        announce("📻 A new Pit Radio episode is out:", channel, posted[day])
 
 
 if __name__ == "__main__":

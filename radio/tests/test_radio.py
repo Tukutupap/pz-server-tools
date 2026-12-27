@@ -150,10 +150,11 @@ class Episode(unittest.TestCase):
         folder = Path(tempfile.mkdtemp())
         (folder / "episodes").mkdir()
         (folder / "players.json").write_text('{"season_start": "2026-12-19T00:00:00-05:00", "players": {"a": null}}')
-        sent = []
+        sent, self.announced = [], []
         with mock.patch.multiple(pe, HERE=folder, PLAYERS=folder / "players.json", POSTED=folder / "posted.json",
                                  CHARACTERS=folder / "CHARACTERS.md", fetch=lambda w: {"connections": [join("01:00:00", "alice99")]},
-                                 send=lambda c, m, e: sent.append((m, e)) or "55"), \
+                                 send=lambda c, m, e: sent.append((m, e)) or "55",
+                                 announce=lambda *what: self.announced.append(what)), \
                 mock.patch.dict(os.environ, {"RADIO_CHANNEL_ID": "1", "EPISODE_DATE": "2026-12-27", **env}):
             for _ in range(2):
                 pe.main()
@@ -163,6 +164,7 @@ class Episode(unittest.TestCase):
     def test_posts_once_then_edits(self):
         folder, sent = self.run_main(EPISODE_TEXT="# Episode 2: Rain\n\nHello.", NICKNAMES='{"Newcomer 1": "The Owl"}')
         self.assertEqual([m for m, _ in sent], [None, "55"])
+        self.assertEqual(self.announced, [("📻 A new Pit Radio episode is out:", "1", "55")])
         self.assertIn("The Owl", (folder / "players.json").read_text())
         self.assertTrue((folder / "episodes" / "2026-12-27.md").exists())
 
