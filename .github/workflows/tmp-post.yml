@@ -1,0 +1,22 @@
+name: Temporary one-off post
+on:
+  push:
+    branches: [claude/project-thread-iy73up]
+permissions: {}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          T: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          python3 - <<'P'
+          import json, os, urllib.request
+          text = "🔌 The power just went out across Knox Country. Fridges and freezers are off now, so eat what spoils first and get a generator running."
+          r = urllib.request.Request("https://discord.com/api/v10/channels/1018332790045028382/messages",
+              data=json.dumps({"content": text, "allowed_mentions": {"parse": []}}).encode(), headers={
+              "Authorization": "Bot " + os.environ["T"].strip(), "Content-Type": "application/json",
+              "User-Agent": "DiscordBot (https://github.com/Tukutupap/pz-server-tools, 1.0)"})
+          print("POSTED", json.load(urllib.request.urlopen(r, timeout=20))["id"])
+          P
