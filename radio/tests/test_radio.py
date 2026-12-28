@@ -39,7 +39,7 @@ def join(clock, name):
 
 
 def logs(**kinds):
-    base = {k: [] for k in ("connections", "user", "PerkLog", "cmd", "pvp", "ClientActionLog", "map")}
+    base = {k: [] for k in ("connections", "user", "PerkLog", "cmd", "pvp", "ClientActionLog", "map", "admin")}
     return {**base, **kinds}
 
 
@@ -106,6 +106,27 @@ class Digest(unittest.TestCase):
         rows = [cmd("01:00:00", "alice99", 1, 1, "KillCount.kills")] * 30
         rows += [cmd("01:00:00", "alice99", 1, 1, "DailyChallengeSystem.reportWeaponKill")] * 24
         self.assertEqual(build(cmd=rows)["players"][ALICE]["zombies_killed_at_least_about"], 20)
+
+    def test_admin_plays_like_everyone_but_teleports_stay_out(self):
+        teleport = f"{at('01:00:00')} alice99 teleported to 10130,12801,0."
+        friend = [cmd(f"01:{m:02d}:00", "bobby99", 10130, 12801) for m in range(20)]
+        watching = [cmd(f"01:{m:02d}:00", "alice99", 10130, 12801) for m in range(20)]
+        out = build(cmd=friend + watching, admin=[teleport])
+        self.assertNotIn(ALICE, json.dumps(out))      # only watched, so not there at all
+        fight = [cmd(f"01:10:{s:02d}", "alice99", 10130, 12801, c) for s in range(20)
+                 for c in ("KillCount.kills", "DailyChallengeSystem.reportWeaponKill")]
+        out = build(cmd=sorted(friend + watching + fight), admin=[teleport])
+        self.assertEqual(out["players"][ALICE]["zombies_killed_at_least_about"], 20)
+        self.assertIn("was in March Ridge", [e["what"] for e in out["events_in_order"] if e["who"] == ALICE])
+        self.assertNotIn("teleport", json.dumps(out))
+
+    def test_own_horde_and_given_xp_stay_out(self):
+        rows = [cmd("01:01:00", "alice99", 1, 1, c) for c in ("KillCount.kills", "DailyChallengeSystem.reportWeaponKill")] * 5
+        out = build(cmd=rows + [cmd("01:30:00", "alice99", 1, 1, "KillCount.kills")],
+                    PerkLog=[perk("01:31:00", "alice99", 1, 1, "[Level Changed][Axe][9]")],
+                    admin=[f"{at('01:00:00')}[IMPORTANT] alice99 created a horde of 11 zombies near 1,1.",
+                           f"{at('01:30:30')} alice99 added 9000.0 Axe xp's to alice99."])
+        self.assertEqual(out["players"][ALICE], {})
 
     def test_quiet_day(self):
         self.assertEqual(build()["players"], {})

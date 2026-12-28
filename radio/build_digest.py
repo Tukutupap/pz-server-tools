@@ -7,7 +7,9 @@ This repo is public, so the fact sheet must be safe to read by any player:
   - places are towns and well-known landmarks only, never coordinates
   - a landmark is left out for anyone who has logged off near it (it could be a base)
   - times are only "evening", "late at night" and so on
-  - nothing about stashes, airdrops, chat, staff accounts or admin powers
+  - nothing about stashes, airdrops or chat
+  - admins are characters like everyone else, but only for normal play: what they do with admin powers
+    is left out, and nothing marks them as admins (see off_air)
 
 radio/players.json links a keyed hash of each username to a nickname. The key is the bot token,
 so the hashes can't be turned back into names. If the token ever changes, the job stops instead of
@@ -50,6 +52,7 @@ BACK_SOON_S = 30 * 60      # a shorter absence is a crash or a reconnect, not a 
 
 STAY_MIN_S = 3 * 60        # shorter visits are just driving through
 NEARBY_TILES = 60
+HORDE_S = 10 * 60          # fighting zombies you spawned yourself isn't normal play
 NOTES = {
     "CompanionDogs.rename": "gave a dog a name",
     "CompanionDogs.pet": "petted a dog",
@@ -111,6 +114,22 @@ def logoff_points(user_log, connections):
     return out
 
 
+def off_air(admin, played):
+    """{username: [(from, until)]}: when someone was using admin powers, not playing.
+
+    After a teleport they may just be watching, so they count as playing again from their next normal
+    action: a kill, a zombie hit, getting into a car, a death or a new login. played: {username: [times]}
+    """
+    out = defaultdict(list)
+    for line in admin:
+        m = re.search(r"\] (.+?) (teleport(?:ed)? |created a horde )", line)
+        if m:
+            name, when = m.group(1), line_time(line)
+            until = when + HORDE_S if m.group(2).startswith("created") else when + 1
+            out[name].append((when, min((t for t in played[name] if t >= until), default=math.inf)))
+    return out
+
+
 def build(lines, players, start, end):
     """The fact sheet. players: {username: label}; anyone not in it is left out."""
     homes = logoff_points(lines["user"], lines["connections"])
@@ -124,7 +143,26 @@ def build(lines, players, start, end):
             return None
         return found and found[0]
 
-    track = {n: rows for n, rows in positions(inside(lines["cmd"])).items() if n in players}
+    played = defaultdict(list)
+    for kind, pattern in (("cmd", r'\] \S+ "([^"]*)" (?:KillCount\.kills|DailyChallengeSystem\.reportWeaponKill) @'),
+                          ("pvp", r'hit target="([^"]*)" .*weapon="zombie"'),
+                          ("ClientActionLog", r"\]\[ISEnterVehicle\]\[(.*?)\]"),
+                          ("PerkLog", r"\] \[\w+\]\[(.*?)\]\[[-\d,]+\]\[Died\]"),
+                          ("connections", r'event="fully-connected".* username="([^"]*)"')):
+        for line in inside(lines[kind]):
+            m = re.search(pattern, line)
+            if m:
+                played[m.group(1)].append(line_time(line))
+    admin = inside(lines["admin"])
+    away = off_air(admin, played)
+    # XP handed out by an admin: that day's levels weren't earned.
+    given_xp = {m.group(1) for m in (re.search(r" xp's to (.+?)\.?$", l) for l in admin) if m}
+
+    def playing(name, when):
+        return not any(a <= when < b for a, b in away[name])
+
+    track = {n: [p for p in rows if playing(n, p[0])] for n, rows in positions(inside(lines["cmd"])).items() if n in players}
+    track = {n: rows for n, rows in track.items() if rows}
     events, facts = [], {}
 
     def add(when, name, what, **more):
@@ -190,7 +228,7 @@ def build(lines, players, start, end):
     rides, inside_now = [], {}
     for line in inside(lines["ClientActionLog"]):
         m = re.search(r"\] \[\w+\]\[IS(Enter|Exit)Vehicle\]\[(.*?)\]\[(-?\d+),(-?\d+),-?\d+\]\[(\w+)\]", line)
-        if not m or m.group(2) not in players:
+        if not m or m.group(2) not in players or not playing(m.group(2), line_time(line)):
             continue
         action, name, x, y, vehicle = m.group(1), m.group(2), int(m.group(3)), int(m.group(4)), m.group(5)
         if action == "Enter":
@@ -226,7 +264,7 @@ def build(lines, players, start, end):
     windows, kills, seen = Counter(), defaultdict(Counter), set()
     for line in inside(lines["cmd"]):
         m = re.search(r'\] \S+ "([^"]*)" (\S+) @ ', line)
-        if not m or m.group(1) not in players:
+        if not m or m.group(1) not in players or not playing(m.group(1), line_time(line)):
             continue
         name, command = m.groups()
         if command in NOTES and (name, command) not in seen:
@@ -238,7 +276,7 @@ def build(lines, players, start, end):
             kills[name][command] += 1
     for line in inside(lines["map"]):
         m = re.search(r"\] (?:\S+ )?\"?(.+?)\"? threw Base\.Molotov at", line)
-        if m and m.group(1) in players:
+        if m and m.group(1) in players and playing(m.group(1), line_time(line)):
             add(line_time(line), m.group(1), "threw a molotov")
 
     active = set(track) | {n for n in kills}
@@ -250,8 +288,8 @@ def build(lines, players, start, end):
             "deaths_today": sum(e["who"] == players[name] and e["what"] == "died" for _, e in events),
             "deaths_this_season": season_deaths[name],
             "car_windows_broken": windows[name] if windows[name] >= 5 else 0,
-            # A long list means skills were restored or handed out, not earned in a day.
-            "skill_levels_reached": skills[name] if len(skills[name]) <= 8 else {},
+            # A long list means skills were restored from a journal, not earned in a day.
+            "skill_levels_reached": skills[name] if len(skills[name]) <= 8 and name not in given_xp else {},
         }.items() if v}
 
     # Who spent time together.
@@ -278,7 +316,7 @@ def player_id(name):
 def label_players(names, book):
     """{username: label}. Adds newcomers to the book. names: in order of first join.
 
-    book["players"] is {id: nickname}; null is a newcomer without a nickname, false is a staff account to leave out.
+    book["players"] is {id: nickname}; null is a newcomer without a nickname, false is someone to leave out.
     book["first"] names the first joiners of the season, used once, when there are no players yet.
     """
     known = book["players"]
@@ -305,7 +343,7 @@ def main():
     book = json.loads(PLAYERS.read_text())
     season = int(datetime.fromisoformat(book["season_start"]).timestamp())
     lines = fetch({"connections": season, "user": season, "PerkLog": season,
-                   "cmd": start, "pvp": start, "ClientActionLog": start, "map": start})
+                   "cmd": start, "pvp": start, "ClientActionLog": start, "map": start, "admin": start})
     joined = [n for n, t in sorted(join_times(lines["connections"]).items(), key=lambda j: j[1]) if t < end]
     players = label_players(joined, book) if joined else {}
     digest = {"day": str(day), "weekday": day.strftime("%A"), **build(lines, players, start, end)}

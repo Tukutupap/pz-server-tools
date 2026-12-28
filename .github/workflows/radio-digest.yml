@@ -1,6 +1,8 @@
 name: Pit Radio fact sheet
 
 on:
+  push:
+    branches: [claude/project-thread-bo9dot]
   schedule:
     - cron: "11 11 * * *"    # daily, 6:11 AM New York (7:11 AM in summer), after the 6 AM end of the day
     - cron: "5 3 * * 1"      # weekly keep-alive
@@ -40,7 +42,7 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           LOGS_DIR: ${{ vars.LOGS_DIR }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          DIGEST_DATE: ${{ inputs.day }}
+          DIGEST_DATE: "2026-12-26"
         run: python radio/build_digest.py
       - name: Save it
         env:

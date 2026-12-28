@@ -1,10 +1,10 @@
 {
   "season_start": "2026-12-19T00:00:00-05:00",
   "players": {
-    "040a3055b58a5161": false,
+    "040a3055b58a5161": null,
     "2c89fc729d47a30b": "The Shepherd",
     "603c16fcba5249c3": "The Batter",
-    "54bf0ea56a015d1d": false,
+    "54bf0ea56a015d1d": null,
     "26a3f1e97db8fe5a": "The Broom",
     "90dcd2c7bdcfc36c": "The Hammer",
     "96bdc58690c30a81": "The Commuter",
