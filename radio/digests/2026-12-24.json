@@ -1,0 +1,216 @@
+{
+ "day": "2026-12-24",
+ "weekday": "Thursday",
+ "players": {
+  "Newcomer 2": {},
+  "The Broom": {},
+  "The Cat": {
+   "zombies_killed_at_least_about": 14,
+   "deaths_today": 2,
+   "deaths_this_season": 2
+  },
+  "The Glazier": {
+   "zombies_killed_at_least_about": 2,
+   "deaths_today": 1,
+   "deaths_this_season": 1,
+   "car_windows_broken": 49
+  },
+  "The Hammer": {
+   "zombies_killed_at_least_about": 110,
+   "deaths_today": 3,
+   "deaths_this_season": 3,
+   "skill_levels_reached": {
+    "Axe": 2,
+    "SmallBlunt": 2
+   }
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "morning",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "died",
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 1
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "was in Fallas Lake"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "woke up as a new survivor",
+   "where": "Fallas Lake"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "died",
+   "where": "Fallas Lake",
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 1
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "was in Riverside"
+  },
+  {
+   "when": "afternoon",
+   "who": "Newcomer 2",
+   "what": "was in Rosewood",
+   "with": [
+    "The Broom"
+   ]
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "died",
+   "where": "Riverside",
+   "game_hours_lived": 3
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "was in West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "woke up as a new survivor",
+   "where": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "was in West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "died",
+   "where": "West Point",
+   "swarmed_by_zombies": true
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "died",
+   "where": "West Point",
+   "game_hours_lived": 1
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer",
+   "with": [
+    "The Cat"
+   ],
+   "from": "West Point",
+   "to": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer",
+   "with": [
+    "The Hammer"
+   ],
+   "from": "West Point",
+   "to": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer",
+   "with": [
+    "The Cat"
+   ],
+   "from": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "76chevyBlazer",
+   "with": [
+    "The Hammer"
+   ],
+   "from": "West Point"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "was in Echo Creek"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "died",
+   "where": "Echo Creek",
+   "game_hours_lived": 1
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "woke up as a new survivor"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "Van_MassGenFac",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "Van_MassGenFac",
+   "from": "Brandenburg"
+  }
+ ],
+ "time_together": [
+  {
+   "who": [
+    "The Cat",
+    "The Hammer"
+   ],
+   "how_long": "a good while"
+  }
+ ],
+ "anyone_played": true
+}
