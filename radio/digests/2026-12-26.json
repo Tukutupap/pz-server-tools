@@ -2,6 +2,7 @@
  "day": "2026-12-26",
  "weekday": "Saturday",
  "players": {
+  "Newcomer 2": {},
   "The Boomerang": {
    "zombies_killed_at_least_about": 550,
    "deaths_today": 8,
