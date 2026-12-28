@@ -3,26 +3,68 @@
  "weekday": "Sunday",
  "players": {
   "Newcomer 2": {
-   "zombies_killed_at_least_about": 20
+   "zombies_killed_at_least_about": 20,
+   "time_played": "a short while",
+   "most_kills_when": [
+    "evening"
+   ],
+   "most_kills_where": [
+    "somewhere without a name",
+    "Brandenburg"
+   ]
   },
   "The Boomerang": {
    "zombies_killed_at_least_about": 80,
    "deaths_today": 1,
    "deaths_this_season": 10,
+   "time_played": "a few hours",
+   "most_kills_when": [
+    "evening"
+   ],
+   "most_kills_where": [
+    "somewhere without a name"
+   ],
+   "times_hit_by_zombies": 18,
+   "shots_fired_about": 70,
+   "busy_looting_or_sorting_things": true,
    "skill_levels_reached": {
     "Blunt": 2
    }
   },
   "The Broom": {
-   "zombies_killed_at_least_about": 180
+   "zombies_killed_at_least_about": 180,
+   "time_played": "most of the day",
+   "most_kills_when": [
+    "late evening",
+    "evening"
+   ],
+   "most_kills_where": [
+    "Rosewood"
+   ],
+   "times_hit_by_zombies": 50,
+   "shots_fired_about": 100
   },
   "The Cat": {
-   "deaths_this_season": 13
+   "deaths_this_season": 13,
+   "time_played": "a good while",
+   "busy_looting_or_sorting_things": true
   },
   "The Glazier": {
    "zombies_killed_at_least_about": 450,
    "deaths_today": 2,
    "deaths_this_season": 5,
+   "time_played": "most of the day",
+   "most_kills_when": [
+    "late evening",
+    "afternoon",
+    "evening"
+   ],
+   "most_kills_where": [
+    "Brandenburg"
+   ],
+   "times_hit_by_zombies": 12,
+   "shots_fired_about": 700,
+   "busy_looting_or_sorting_things": true,
    "car_windows_broken": 13,
    "skill_levels_reached": {
     "Mechanics": 1,
@@ -35,6 +77,15 @@
   "The Hammer": {
    "zombies_killed_at_least_about": 110,
    "deaths_this_season": 5,
+   "time_played": "a few hours",
+   "most_kills_when": [
+    "evening"
+   ],
+   "most_kills_where": [
+    "somewhere without a name"
+   ],
+   "shots_fired_about": 30,
+   "busy_looting_or_sorting_things": true,
    "skill_levels_reached": {
     "Maintenance": 2,
     "Sprinting": 2,
@@ -45,6 +96,15 @@
    "zombies_killed_at_least_about": 170,
    "deaths_today": 1,
    "deaths_this_season": 1,
+   "time_played": "a good while",
+   "most_kills_when": [
+    "late evening"
+   ],
+   "most_kills_where": [
+    "somewhere without a name",
+    "Brandenburg"
+   ],
+   "times_hit_by_zombies": 5,
    "skill_levels_reached": {
     "Blunt": 2
    }

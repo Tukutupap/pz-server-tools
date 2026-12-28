@@ -57,6 +57,8 @@ A sign-off that is a little different every time.
 - Normal day: 1,000 to 2,000 characters. Big day: up to 3,000. Quiet day: three or four lines, no headings.
 - Nobody played (`anyone_played` is false): no episode, and the number isn't used up.
 - Not everyone needs a scene. Pick the best two or three stories, and mention the rest in passing or not at all.
+- Anyone whose `time_played` is "a few hours" or more gets a real scene, a few sentences long, not a line in passing (Vicente, Dec 28).
+  With few events, build it from how they spent the time: where and when they fought, shots, close calls, looting, drives.
 - Rotate who leads, so it isn't the same person every day.
 
 ## Nicknames

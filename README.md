@@ -168,7 +168,7 @@ server logs ──► Pit Radio fact sheet (6:11 AM) ──► radio/digests/<da
 ```
 
 - [`radio/STORY_GUIDE.md`](radio/STORY_GUIDE.md) holds the voice, the rules and the format. [`radio/CHARACTERS.md`](radio/CHARACTERS.md) is the show's memory.
-- The fact sheets are public, so they only hold nicknames, towns, well-known landmarks and loose times. A landmark is left out for anyone who has logged off near it.
+- The fact sheets are public, so they only hold nicknames, towns, well-known landmarks and loose times. A landmark is left out for anyone who has logged off there.
 - `radio/players.json` links a keyed hash of each username to a nickname: `null` is a newcomer without one yet, `false` someone who is left out.
 - Admins are in the story too, but only their normal play. The fact sheet drops teleports, watching others after a teleport,
   spawned hordes and handed-out XP.
