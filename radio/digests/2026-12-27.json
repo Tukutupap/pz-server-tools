@@ -1,0 +1,341 @@
+{
+ "day": "2026-12-27",
+ "weekday": "Sunday",
+ "players": {
+  "Newcomer 2": {
+   "zombies_killed_at_least_about": 20
+  },
+  "The Boomerang": {
+   "zombies_killed_at_least_about": 80,
+   "deaths_today": 1,
+   "deaths_this_season": 10,
+   "skill_levels_reached": {
+    "Blunt": 2
+   }
+  },
+  "The Broom": {
+   "zombies_killed_at_least_about": 180
+  },
+  "The Cat": {
+   "deaths_this_season": 13
+  },
+  "The Glazier": {
+   "zombies_killed_at_least_about": 450,
+   "deaths_today": 2,
+   "deaths_this_season": 5,
+   "car_windows_broken": 13,
+   "skill_levels_reached": {
+    "Mechanics": 1,
+    "Doctor": 1,
+    "Reloading": 4,
+    "Aiming": 2,
+    "Husbandry": 1
+   }
+  },
+  "The Hammer": {
+   "zombies_killed_at_least_about": 110,
+   "deaths_this_season": 5,
+   "skill_levels_reached": {
+    "Maintenance": 2,
+    "Sprinting": 2,
+    "Blunt": 6
+   }
+  },
+  "The Shepherd": {
+   "zombies_killed_at_least_about": 170,
+   "deaths_today": 1,
+   "deaths_this_season": 1,
+   "skill_levels_reached": {
+    "Blunt": 2
+   }
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "Van_MassGenFac",
+   "from": "Brandenburg",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "threw a molotov"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "threw a molotov"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "threw a molotov"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "VanSeats",
+   "from": "Brandenburg",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "died",
+   "where": "Brandenburg",
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 28
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "died"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "woke up as a new survivor"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "VanSeats",
+   "from": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "VanAmbulance",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "VanAmbulance",
+   "with": [
+    "The Cat"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "with": [
+    "The Hammer"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "died",
+   "game_hours_lived": 25
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "woke up as a new survivor",
+   "where": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "petted a dog"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Shepherd"
+   ],
+   "from": "Brandenburg",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Glazier"
+   ],
+   "from": "Brandenburg",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "opened a mystery snack box"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "70oldsCutlassS",
+   "from": "Rosewood"
+  },
+  {
+   "when": "late evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood"
+  },
+  {
+   "when": "late evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "to": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "to": "Rosewood"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "died",
+   "swarmed_by_zombies": true,
+   "game_hours_lived": 38
+  },
+  {
+   "when": "after midnight",
+   "who": "The Boomerang",
+   "what": "woke up as a new survivor"
+  }
+ ],
+ "time_together": [
+  {
+   "who": [
+    "The Boomerang",
+    "The Hammer"
+   ],
+   "how_long": "a good while"
+  },
+  {
+   "who": [
+    "The Boomerang",
+    "The Cat"
+   ],
+   "how_long": "a short while"
+  },
+  {
+   "who": [
+    "The Glazier",
+    "The Shepherd"
+   ],
+   "how_long": "a short while"
+  },
+  {
+   "who": [
+    "The Cat",
+    "The Hammer"
+   ],
+   "how_long": "a short while"
+  }
+ ],
+ "anyone_played": true
+}
