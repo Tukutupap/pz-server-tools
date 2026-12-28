@@ -5,7 +5,7 @@ A "day" runs from 6 AM to 6 AM New York time, so a late night stays in one episo
 This repo is public, so the fact sheet must be safe to read by any player:
   - players appear under their season nickname, never their name or Steam ID
   - places are towns and well-known landmarks only, never coordinates
-  - a landmark is left out for anyone who has logged off near it (it could be a base)
+  - a landmark is left out for anyone who has logged off there (it could be a base)
   - times are only "evening", "late at night" and so on
   - nothing about stashes, airdrops or chat
   - admins are characters like everyone else, but only for normal play: what they do with admin powers
@@ -47,7 +47,7 @@ PLACES += [(n, x, y, r, "landmark") for n, x, y, r in [
     ("the Kentucky State Prison", 7640, 11850, 320), ("Crossroads Mall", 13936, 5832, 220),
     ("the Irvington Speedway", 928, 13044, 250), ("the Louisville airport", 15466, 2914, 500),
     ("the Muldraugh trainyard", 11651, 9890, 200), ("McCoy's Logging", 10321, 9331, 200)]]
-BASE_RADIUS = 500
+BASE_MARGIN = 50           # around a landmark's own radius
 BACK_SOON_S = 30 * 60      # a shorter absence is a crash or a reconnect, not a place to sleep
 
 STAY_MIN_S = 3 * 60        # shorter visits are just driving through
@@ -85,6 +85,17 @@ def place_at(x, y):
 def about(n):
     """A loose number."""
     return n if n < 20 else round(n, -1) if n < 300 else round(n / 50) * 50
+
+
+def how_long(minutes):
+    return ("" if minutes < 10 else "a short while" if minutes < 45 else "a good while" if minutes < 120
+            else "a few hours" if minutes < 300 else "most of the day")
+
+
+def top(counts):
+    """The places or times of day that hold most of the count, most first."""
+    total = sum(counts.values())
+    return [k for k, n in counts.most_common(3) if n >= 10 and n >= total * 0.15]
 
 
 def positions(cmd):
@@ -139,8 +150,10 @@ def build(lines, players, start, end):
 
     def place(name, x, y):
         found = place_at(x, y)
-        if found and found[1] == "landmark" and any(math.dist((x, y), h) <= BASE_RADIUS for h in homes[name]):
-            return None
+        if found and found[1] == "landmark":
+            _, cx, cy, radius, _ = next(p for p in PLACES if p[0] == found[0])
+            if any(math.dist((cx, cy), h) <= radius + BASE_MARGIN for h in homes[name]):
+                return None
         return found and found[0]
 
     played = defaultdict(list)
@@ -262,11 +275,12 @@ def build(lines, players, start, end):
 
     # Small things worth a line.
     windows, kills, seen = Counter(), defaultdict(Counter), set()
+    shots, moved_items, kills_when, kills_where = Counter(), Counter(), defaultdict(Counter), defaultdict(Counter)
     for line in inside(lines["cmd"]):
-        m = re.search(r'\] \S+ "([^"]*)" (\S+) @ ', line)
+        m = re.search(r'\] \S+ "([^"]*)" (\S+) @ (-?\d+),(-?\d+),', line)
         if not m or m.group(1) not in players or not playing(m.group(1), line_time(line)):
             continue
-        name, command = m.groups()
+        name, command = m.group(1), m.group(2)
         if command in NOTES and (name, command) not in seen:
             add(line_time(line), name, NOTES[command])
         if command in NOTES and command != "CompanionDogs.rename":
@@ -274,6 +288,11 @@ def build(lines, players, start, end):
         windows[name] += command == "vehicle.damageWindow"
         if command in ("KillCount.kills", "DailyChallengeSystem.reportWeaponKill"):
             kills[name][command] += 1
+        if command == "KillCount.kills":
+            kills_when[name][part_of_day(line_time(line))] += 1
+            kills_where[name][place(name, int(m.group(3)), int(m.group(4))) or "somewhere without a name"] += 1
+        shots[name] += command == "SWMG.consumeRound"
+        moved_items[name] += command == "ETW.ISInventoryTransferActionPerformed"
     for line in inside(lines["map"]):
         m = re.search(r"\] (?:\S+ )?\"?(.+?)\"? threw Base\.Molotov at", line)
         if m and m.group(1) in players and playing(m.group(1), line_time(line)):
@@ -287,6 +306,12 @@ def build(lines, players, start, end):
             "zombies_killed_at_least_about": about(killed),
             "deaths_today": sum(e["who"] == players[name] and e["what"] == "died" for _, e in events),
             "deaths_this_season": season_deaths[name],
+            "time_played": how_long(len({t // 300 for t, _, _ in track.get(name, [])}) * 5),
+            "most_kills_when": top(kills_when[name]),
+            "most_kills_where": top(kills_where[name]),
+            "times_hit_by_zombies": about(len(hits[name])),
+            "shots_fired_about": about(shots[name]) if shots[name] >= 10 else 0,
+            "busy_looting_or_sorting_things": moved_items[name] >= 150,
             "car_windows_broken": windows[name] if windows[name] >= 5 else 0,
             # A long list means skills were restored from a journal, not earned in a day.
             "skill_levels_reached": skills[name] if len(skills[name]) <= 8 and name not in given_xp else {},

@@ -78,6 +78,18 @@ class Digest(unittest.TestCase):
         # Back ten minutes later: a crash, not a place to sleep.
         self.assertIn("State Prison", json.dumps(build(cmd=rows, user=[off], connections=[join("01:30:00", "alice99")])))
 
+    def test_landmark_shown_to_someone_living_in_the_next_town(self):
+        rows = [cmd(f"01:{m:02d}:00", "alice99", 7640, 11850) for m in range(0, 20)]
+        off = f'{at("02:20:00")} 7656 "alice99" disconnected player (8100,11700,0).'
+        self.assertIn("State Prison", json.dumps(build(cmd=rows, user=[off])))
+
+    def test_how_someone_spent_the_day(self):
+        rows = [cmd(f"0{h}:{m:02d}:00", "alice99", 11654, 6864, "SWMG.consumeRound") for h in (1, 2) for m in range(60)]
+        rows += [cmd("02:59:30", "alice99", 11654, 6864, "KillCount.kills")] * 12
+        me = build(cmd=rows)["players"][ALICE]
+        self.assertEqual((me["time_played"], me["shots_fired_about"]), ("a few hours", 120))
+        self.assertEqual((me["most_kills_where"], me["most_kills_when"]), (["West Point"], ["late evening"]))
+
     def test_shared_ride_with_a_passenger_put_back(self):
         out = build(ClientActionLog=[
             car("01:00:00", "alice99", "Enter", 10130, 12801), car("01:00:20", "bobby99", "Enter", 10131, 12801),
