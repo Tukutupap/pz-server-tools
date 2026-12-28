@@ -32,7 +32,8 @@ Episode 1 (`episodes/2026-12-26.md`) is the tone Vicente approved. When in doubt
 - Real names, or hints at one (no wordplay on a username).
 - Where someone lives, sleeps, builds or keeps their things, or that they keep going back to one place. If someone ends the day somewhere, lose the signal instead: "they drove until I lost them".
 - Stashes, airdrops, loot spots, or what someone is carrying that is worth killing for.
-- Anything staff did with admin powers.
+- Anything done with admin powers, or a hint that a character is an admin. Admins are characters like everyone else (Vicente, Dec 27).
+  The fact sheet already leaves their admin actions out. If someone turns up somewhere with no trip shown, don't remark on it.
 - Links, pings, coordinates.
 - Two episodes in a row with the same opening joke, closing line or running gag.
 

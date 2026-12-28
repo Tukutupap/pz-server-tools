@@ -169,7 +169,9 @@ server logs ──► Pit Radio fact sheet (6:11 AM) ──► radio/digests/<da
 
 - [`radio/STORY_GUIDE.md`](radio/STORY_GUIDE.md) holds the voice, the rules and the format. [`radio/CHARACTERS.md`](radio/CHARACTERS.md) is the show's memory.
 - The fact sheets are public, so they only hold nicknames, towns, well-known landmarks and loose times. A landmark is left out for anyone who has logged off near it.
-- `radio/players.json` links a keyed hash of each username to a nickname: `null` is a newcomer without one yet, `false` a staff account that is left out.
+- `radio/players.json` links a keyed hash of each username to a nickname: `null` is a newcomer without one yet, `false` someone who is left out.
+- Admins are in the story too, but only their normal play. The fact sheet drops teleports, watching others after a teleport,
+  spawned hordes and handed-out XP.
 - The posting job refuses real player names, coordinates, clock times, links and pings.
 - To fix a posted episode, edit its file and run **Actions → Pit Radio episode** with only the day filled in. The same message gets edited.
 - It needs no new secrets: it uses the status card's SFTP secrets and `DISCORD_BOT_TOKEN`, which is also the key for the hashes. If that token changes,
@@ -224,4 +226,4 @@ and the mod list is left alone while the fresh ini has no mods. What to do after
 4. If the server moved or passwords changed, update the `SFTP_*` secrets and `GAME_PORT`. If the bot token was
    regenerated, update `DISCORD_BOT_TOKEN` as well as the server's ini.
 5. New Pit Radio season: in `radio/players.json` set `season_start` to the wipe and empty `players`, clear `radio/CHARACTERS.md`
-   and start again at episode 1. The staff accounts then need `false` again.
+   and start again at episode 1.
