@@ -126,7 +126,7 @@ class Digest(unittest.TestCase):
                     PerkLog=[perk("01:31:00", "alice99", 1, 1, "[Level Changed][Axe][9]")],
                     admin=[f"{at('01:00:00')}[IMPORTANT] alice99 created a horde of 11 zombies near 1,1.",
                            f"{at('01:30:30')} alice99 added 9000.0 Axe xp's to alice99."])
-        self.assertEqual(out["players"][ALICE], {})
+        self.assertEqual(out["players"], {})
 
     def test_quiet_day(self):
         self.assertEqual(build()["players"], {})

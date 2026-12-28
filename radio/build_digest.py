@@ -301,7 +301,8 @@ def build(lines, players, start, end):
                 together[a, b] = sum(math.dist(p, spots[b][t]) <= NEARBY_TILES for t, p in spots[a].items() if t in spots[b])
     events.sort(key=lambda e: e[0])
     return {
-        "players": dict(sorted(facts.items())),
+        # Online but nothing to tell: not in the story.
+        "players": {who: f for who, f in sorted(facts.items()) if f or any(e["who"] == who for _, e in events)},
         "events_in_order": [{k.rstrip("_"): v for k, v in e.items()} for _, e in events],
         "time_together": [{"who": sorted((players[a], players[b])),
                            "how_long": "most of the day" if n >= 180 else "a good while" if n >= 45 else "a short while"}

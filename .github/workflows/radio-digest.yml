@@ -42,7 +42,7 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           LOGS_DIR: ${{ vars.LOGS_DIR }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          DIGEST_DATE: "2026-12-26"
+          DIGEST_DATE: "2026-12-24"
         run: python radio/build_digest.py
       - name: Save it
         env:
