@@ -1,0 +1,227 @@
+{
+ "day": "2026-12-28",
+ "weekday": "Monday",
+ "players": {
+  "Newcomer 2": {
+   "time_played": "a short while"
+  },
+  "The Broom": {
+   "zombies_killed_at_least_about": 260,
+   "time_played": "most of the day",
+   "most_kills_when": [
+    "afternoon",
+    "late evening",
+    "morning"
+   ],
+   "most_kills_where": [
+    "Rosewood",
+    "somewhere without a name"
+   ],
+   "times_hit_by_zombies": 1
+  },
+  "The Cat": {
+   "zombies_killed_at_least_about": 2,
+   "deaths_this_season": 13,
+   "time_played": "a short while",
+   "skill_levels_reached": {
+    "Sprinting": 1
+   }
+  },
+  "The Glazier": {
+   "zombies_killed_at_least_about": 190,
+   "deaths_this_season": 5,
+   "time_played": "a few hours",
+   "most_kills_when": [
+    "evening",
+    "late evening"
+   ],
+   "most_kills_where": [
+    "Brandenburg"
+   ],
+   "times_hit_by_zombies": 2,
+   "shots_fired_about": 400,
+   "busy_looting_or_sorting_things": true,
+   "skill_levels_reached": {
+    "Aiming": 4,
+    "LongBlade": 1,
+    "Doctor": 1
+   }
+  },
+  "The Shepherd": {
+   "zombies_killed_at_least_about": 30,
+   "deaths_this_season": 1,
+   "time_played": "a good while",
+   "most_kills_when": [
+    "late evening"
+   ],
+   "most_kills_where": [
+    "Brandenburg"
+   ],
+   "skill_levels_reached": {
+    "Sprinting": 2
+   }
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "morning",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "morning",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood",
+   "to": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "to": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "to": "Rosewood"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "Brandenburg",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "took a dose of albumin, a lab medicine used with the zombie vaccine"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood",
+   "to": "Rosewood"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "Brandenburg",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "to": "Rosewood"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "petted a dog"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood",
+   "to": "Rosewood"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Glazier"
+   ],
+   "from": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Shepherd"
+   ],
+   "from": "Brandenburg"
+  }
+ ],
+ "time_together": [
+  {
+   "who": [
+    "The Glazier",
+    "The Shepherd"
+   ],
+   "how_long": "a short while"
+  }
+ ],
+ "anyone_played": true
+}
