@@ -1,0 +1,156 @@
+{
+ "day": "2026-12-29",
+ "weekday": "Tuesday",
+ "players": {
+  "The Broom": {
+   "zombies_killed_at_least_about": 190,
+   "time_played": "a few hours",
+   "most_kills_when": [
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "March Ridge"
+   ],
+   "times_hit_by_zombies": 1
+  },
+  "The Cat": {
+   "zombies_killed_at_least_about": 30,
+   "deaths_this_season": 13,
+   "time_played": "a good while",
+   "most_kills_when": [
+    "evening"
+   ],
+   "most_kills_where": [
+    "somewhere without a name"
+   ],
+   "times_hit_by_zombies": 2,
+   "busy_looting_or_sorting_things": true,
+   "skill_levels_reached": {
+    "Maintenance": 2,
+    "Blunt": 3,
+    "Sprinting": 2
+   }
+  },
+  "The Glazier": {
+   "deaths_this_season": 5,
+   "time_played": "a short while"
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "87fordB700military",
+   "from": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "87fordB700military",
+   "to": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "87fordB700military",
+   "from": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "87fordB700military",
+   "to": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood",
+   "to": "the Kentucky State Prison"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in the Kentucky State Prison"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "the Kentucky State Prison",
+   "to": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood",
+   "to": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "to": "March Ridge"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in March Ridge"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "March Ridge",
+   "to": "March Ridge"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "March Ridge",
+   "to": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  }
+ ],
+ "time_together": [],
+ "anyone_played": true
+}
