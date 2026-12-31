@@ -1,0 +1,155 @@
+{
+ "day": "2026-12-30",
+ "weekday": "Wednesday",
+ "players": {
+  "The Broom": {
+   "zombies_killed_at_least_about": 350,
+   "time_played": "most of the day",
+   "most_kills_when": [
+    "evening",
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "Muldraugh",
+    "somewhere without a name"
+   ],
+   "times_hit_by_zombies": 4,
+   "shots_fired_about": 130
+  },
+  "The Cat": {
+   "zombies_killed_at_least_about": 50,
+   "deaths_today": 2,
+   "deaths_this_season": 15,
+   "time_played": "a few hours",
+   "most_kills_when": [
+    "evening",
+    "late evening"
+   ],
+   "most_kills_where": [
+    "somewhere without a name",
+    "Irvington"
+   ],
+   "times_hit_by_zombies": 9,
+   "shots_fired_about": 12,
+   "busy_looting_or_sorting_things": true,
+   "car_windows_broken": 6,
+   "skill_levels_reached": {
+    "Electricity": 1,
+    "Mechanics": 2,
+    "Blunt": 2
+   }
+  },
+  "The Glazier": {
+   "deaths_this_season": 5,
+   "time_played": "a short while"
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "morning",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "was in Muldraugh"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "was in Muldraugh"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Muldraugh",
+   "to": "Muldraugh"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "to": "Muldraugh"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Muldraugh",
+   "to": "Muldraugh"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "got into a vehicle",
+   "vehicle": "89defender110",
+   "from": "Muldraugh",
+   "to": "Rosewood"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died",
+   "game_hours_lived": 56
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "died"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "was in Irvington"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "woke up as a new survivor",
+   "where": "Irvington"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "SmallCar",
+   "from": "Irvington"
+  },
+  {
+   "when": "late evening",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "SmallCar"
+  }
+ ],
+ "time_together": [],
+ "anyone_played": true
+}
