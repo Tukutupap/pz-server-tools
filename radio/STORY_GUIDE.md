@@ -34,6 +34,8 @@ Episode 1 (`episodes/2026-12-26.md`) is the tone Vicente approved. When in doubt
 - Stashes, airdrops, loot spots, or what someone is carrying that is worth killing for.
 - Anything done with admin powers, or a hint that a character is an admin. Admins are characters like everyone else (Vicente, Dec 27).
   The fact sheet already leaves their admin actions out. If someone turns up somewhere with no trip shown, don't remark on it.
+- Real-world dates, holidays or seasons, such as Christmas, New Year, a month or "winter" (Vicente, Jan 1). The game has its own calendar,
+  and it doesn't match ours. The dates in the fact sheets and CHARACTERS.md are real ones, for bookkeeping only. Say "yesterday" or "a few days ago".
 - Links, pings, coordinates.
 - Two episodes in a row with the same opening joke, closing line or running gag.
 
