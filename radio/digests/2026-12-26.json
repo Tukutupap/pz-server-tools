@@ -6,6 +6,18 @@
    "zombies_killed_at_least_about": 550,
    "deaths_today": 8,
    "deaths_this_season": 9,
+   "time_played": "most of the day",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "most_kills_when": [
+    "after midnight"
+   ],
+   "most_kills_where": [
+    "the Kentucky State Prison"
+   ],
+   "times_hit_by_zombies": 60,
+   "shots_fired_about": 850,
+   "busy_looting_or_sorting_things": true,
    "skill_levels_reached": {
     "Axe": 2,
     "Reloading": 3,
@@ -14,12 +26,36 @@
    }
   },
   "The Broom": {
-   "zombies_killed_at_least_about": 180
+   "zombies_killed_at_least_about": 180,
+   "time_played": "a few hours",
+   "game_days_this_survivor_has_lasted": 5,
+   "most_kills_when": [
+    "afternoon",
+    "morning"
+   ],
+   "most_kills_where": [
+    "Rosewood"
+   ],
+   "times_hit_by_zombies": 3
   },
   "The Cat": {
    "zombies_killed_at_least_about": 400,
    "deaths_today": 11,
    "deaths_this_season": 13,
+   "time_played": "most of the day",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "most_kills_when": [
+    "after midnight",
+    "late evening"
+   ],
+   "most_kills_where": [
+    "the Kentucky State Prison",
+    "March Ridge"
+   ],
+   "times_hit_by_zombies": 120,
+   "shots_fired_about": 500,
+   "busy_looting_or_sorting_things": true,
    "car_windows_broken": 5,
    "skill_levels_reached": {
     "Reloading": 1,
@@ -32,13 +68,37 @@
   },
   "The Glazier": {
    "zombies_killed_at_least_about": 15,
-   "deaths_today": 1,
-   "deaths_this_season": 3
+   "deaths_today": 2,
+   "deaths_this_season": 4,
+   "time_played": "a good while",
+   "most_kills_when": [
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "Brandenburg"
+   ],
+   "times_hit_by_zombies": 4,
+   "shots_fired_about": 12
   },
   "The Hammer": {
    "zombies_killed_at_least_about": 1350,
    "deaths_today": 2,
    "deaths_this_season": 5,
+   "time_played": "most of the day",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a very long way",
+   "game_days_this_survivor_has_lasted": 1,
+   "most_kills_when": [
+    "after midnight",
+    "late evening"
+   ],
+   "most_kills_where": [
+    "the Kentucky State Prison",
+    "March Ridge"
+   ],
+   "times_hit_by_zombies": 30,
+   "shots_fired_about": 1300,
+   "busy_looting_or_sorting_things": true,
    "skill_levels_reached": {
     "Reloading": 4,
     "Sprinting": 1,
@@ -62,6 +122,12 @@
   },
   {
    "when": "afternoon",
+   "who": "The Glazier",
+   "what": "died",
+   "where": "Brandenburg"
+  },
+  {
+   "when": "afternoon",
    "who": "The Hammer",
    "what": "got into a vehicle",
    "vehicle": "76chevyBlazer"
@@ -76,6 +142,11 @@
    "who": "The Glazier",
    "what": "died",
    "where": "Brandenburg"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "fed a dog"
   },
   {
    "when": "afternoon",
@@ -104,6 +175,11 @@
    "vehicle": "70oldsCutlassS",
    "from": "Rosewood",
    "to": "Rosewood"
+  },
+  {
+   "when": "evening",
+   "who": "The Hammer",
+   "what": "had their dog take down a zombie"
   },
   {
    "when": "evening",

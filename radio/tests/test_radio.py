@@ -62,6 +62,28 @@ class Digest(unittest.TestCase):
         self.assertEqual(out["events_in_order"][2]["where"], "Riverside")
         self.assertEqual(out["players"][ALICE]["deaths_today"], 1)
 
+    def test_death_only_the_server_saw(self):
+        gone = f"{at('01:19:30')} user alice99 died at (11654,6864,0) (non pvp)."
+        both = f"{at('01:30:01')} user alice99 died at (11654,6864,0) (non pvp)."
+        rows = [cmd(f"01:{m:02d}:00", "alice99", 11654, 6864) for m in range(0, 20)]
+        out = build(cmd=rows, user=[gone, both], PerkLog=[perk("01:30:00", "alice99", 11654, 6864, "[Died]")])
+        self.assertEqual(out["players"][ALICE]["deaths_today"], 2)
+        self.assertEqual(out["players"][ALICE]["deaths_this_season"], 2)
+
+    def test_everyday_life(self):
+        rows = [cmd(f"01:{m:02d}:00", "alice99", 11654, 6864, "NewMusic.moodInterval") for m in range(50)]
+        rows.append(cmd("01:50:00", "alice99", 11654, 6864, "CompanionDogs.feed"))
+        read = [f"{at('01:10:00')} [7656][ISReadABook][alice99][11654,6864,0]."] * 2
+        out = build(cmd=rows, ClientActionLog=read, PerkLog=[perk("01:00:00", "alice99", 1, 1, "[Login]").replace("d: 5", "d: 50")])
+        me = out["players"][ALICE]
+        self.assertEqual((me["listened_to_music"], me["hardly_any_fighting"]), ("a lot", True))
+        self.assertEqual((me["everyday_things_they_did"], me["game_days_this_survivor_has_lasted"]), ({"read": 2}, 2))
+        self.assertIn("fed a dog", [e["what"] for e in out["events_in_order"]])
+        # Logging back in as a dead survivor doesn't bring them back.
+        out = build(cmd=rows, user=[f"{at('01:20:00')} user alice99 died at (1,1,0) (non pvp)."],
+                    PerkLog=[perk("01:30:00", "alice99", 1, 1, "[Login]").replace("d: 5", "d: 50")])
+        self.assertNotIn("game_days_this_survivor_has_lasted", out["players"][ALICE])
+
     def test_only_nicknames_and_no_coordinates(self):
         out = json.dumps(build(
             cmd=[cmd("01:00:00", "alice99", 11654, 6864), cmd("01:05:00", "alice99", 11655, 6864),

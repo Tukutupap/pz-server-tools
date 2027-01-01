@@ -5,6 +5,9 @@
   "The Broom": {
    "zombies_killed_at_least_about": 350,
    "time_played": "most of the day",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "game_days_this_survivor_has_lasted": 13,
    "most_kills_when": [
     "evening",
     "afternoon"
@@ -40,8 +43,9 @@
    }
   },
   "The Glazier": {
-   "deaths_this_season": 5,
-   "time_played": "a short while"
+   "deaths_this_season": 6,
+   "time_played": "a short while",
+   "game_days_this_survivor_has_lasted": 2
   }
  },
  "events_in_order": [
@@ -80,6 +84,11 @@
    "vehicle": "89defender110",
    "from": "Muldraugh",
    "to": "Muldraugh"
+  },
+  {
+   "when": "evening",
+   "who": "The Cat",
+   "what": "slept in a vehicle"
   },
   {
    "when": "evening",

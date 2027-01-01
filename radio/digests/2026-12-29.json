@@ -5,6 +5,9 @@
   "The Broom": {
    "zombies_killed_at_least_about": 190,
    "time_played": "a few hours",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "game_days_this_survivor_has_lasted": 10,
    "most_kills_when": [
     "afternoon"
    ],
@@ -17,6 +20,7 @@
    "zombies_killed_at_least_about": 30,
    "deaths_this_season": 13,
    "time_played": "a good while",
+   "game_days_this_survivor_has_lasted": 1,
    "most_kills_when": [
     "evening"
    ],
@@ -32,8 +36,9 @@
    }
   },
   "The Glazier": {
-   "deaths_this_season": 5,
-   "time_played": "a short while"
+   "deaths_this_season": 6,
+   "time_played": "a short while",
+   "game_days_this_survivor_has_lasted": 2
   }
  },
  "events_in_order": [
@@ -41,6 +46,11 @@
    "when": "afternoon",
    "who": "The Broom",
    "what": "was in Rosewood"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Broom",
+   "what": "used an oven or a microwave"
   },
   {
    "when": "afternoon",
@@ -149,6 +159,11 @@
    "when": "afternoon",
    "who": "The Broom",
    "what": "was in Rosewood"
+  },
+  {
+   "when": "evening",
+   "who": "The Cat",
+   "what": "slept in a vehicle"
   }
  ],
  "time_together": [],

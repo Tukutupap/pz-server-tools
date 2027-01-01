@@ -56,10 +56,31 @@ HORDE_S = 10 * 60          # fighting zombies you spawned yourself isn't normal 
 NOTES = {
     "CompanionDogs.rename": "gave a dog a name",
     "CompanionDogs.pet": "petted a dog",
+    "CompanionDogs.feed": "fed a dog",
+    "CompanionDogs.water": "gave a dog water",
+    "CompanionDogs.vettreat": "treated a hurt dog",
+    "CompanionDogs.cdfrequipscarf": "put a scarf on a dog",
+    "CompanionDogs.killzombieack": "had their dog take down a zombie",
+    "stove.setOvenParamsAndToggle": "used an oven or a microwave",
+    "player.onVehicleSleep": "slept in a vehicle",
     "ProjectArcade.PayCoins": "played an arcade machine",
     "ZVirusVaccine42BETA.TakeAlbumin": "took a dose of albumin, a lab medicine used with the zombie vaccine",
     "SnackTime89.OpenMysteryBox": "opened a mystery snack box",
 }
+# Everyday actions in ClientActionLog. The server only writes the ones named in its ClientActionLogs setting.
+DAILY_LIFE = {
+    "ISReadABook": "read", "ISWriteSomething": "wrote something down", "ISFitnessAction": "exercised",
+    "ISEatFoodAction": "ate or smoked something", "ISDrinkFluidAction": "drank something", "ISTakePillAction": "took pills",
+    "ISPickupFishAction": "caught a fish", "ISCheckTrapAction": "checked a trap", "ISChopTreeAction": "chopped down a tree",
+    "ISHarvestPlantAction": "harvested a plant", "ISSeedActionNew": "planted something", "ISMilkAnimal": "milked an animal",
+    "ISPetAnimal": "petted a farm animal", "ISHandcraftAction": "made something by hand", "ISRepairClothing": "mended clothes",
+    "ISCutHair": "cut their hair", "ISTrimBeard": "trimmed their beard", "ISDyeHair": "dyed their hair",
+    "ISApplyMakeUp": "put on makeup", "ISWashYourself": "washed up", "ISApplyBandage": "put on a bandage",
+    "ISStitch": "stitched a wound", "ISSplint": "splinted a broken bone", "ISSitOnGround": "sat down on the ground",
+    "ISRestAction": "stopped to rest", "ISBuryCorpse": "buried a body", "ISBurnCorpseAction": "burned a body",
+    "ISHotwireVehicle": "hotwired a vehicle", "ISRepairEngine": "repaired an engine", "ISHorn": "honked a horn",
+}
+DIED = re.compile(r"\] user (.+?) died at \((-?\d+),(-?\d+),")
 
 
 def day_bounds(day):
@@ -161,6 +182,7 @@ def build(lines, players, start, end):
                           ("pvp", r'hit target="([^"]*)" .*weapon="zombie"'),
                           ("ClientActionLog", r"\]\[ISEnterVehicle\]\[(.*?)\]"),
                           ("PerkLog", r"\] \[\w+\]\[(.*?)\]\[[-\d,]+\]\[Died\]"),
+                          ("user", DIED.pattern),
                           ("connections", r'event="fully-connected".* username="([^"]*)"')):
         for line in inside(lines[kind]):
             m = re.search(pattern, line)
@@ -213,14 +235,35 @@ def build(lines, players, start, end):
             killed_by[m.group(2)] = (line_time(line), m.group(1))
 
     # Deaths, new characters, skills.
-    skills, season_deaths = defaultdict(dict), Counter()
+    skills, season_deaths, lived_for = defaultdict(dict), Counter(), {}
+    dead = set()
+    # The player's own game writes PerkLog, so a death is missing there when they quit right away.
+    # The server writes the user log, so add the deaths only it has.
+    in_perk_log = defaultdict(list)
     for line in lines["PerkLog"]:
+        m = re.search(r"\] \[\w+\]\[(.*?)\]\[[-\d,]+\]\[Died\]", line)
+        if m:
+            in_perk_log[m.group(1)].append(line_time(line))
+    missed = []
+    for line in lines["user"]:
+        m = DIED.search(line)
+        if m and not any(abs(line_time(line) - t) <= 60 for t in in_perk_log[m.group(1)]):
+            missed.append(f"{line[:line.index(']') + 1]} [0][{m.group(1)}][{m.group(2)},{m.group(3)},0][Died]")
+    for line in sorted(lines["PerkLog"] + missed, key=line_time):
         m = re.search(r"\] \[\w+\]\[(.*?)\]\[(-?\d+),(-?\d+),-?\d+\]\[(.+?)\](.*)", line)
         if not m or m.group(1) not in players or line_time(line) >= end:
             continue
         name, x, y, what, rest = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4), m.group(5)
         when = line_time(line)
         season_deaths[name] += what == "Died"
+        hours = re.search(r"Hours Survived: (\d+)", what + rest)
+        if what.startswith("Created Player"):
+            dead.discard(name)
+        if what == "Died":
+            dead.add(name)      # logging in as a dead survivor still writes their old hours
+            lived_for.pop(name, None)
+        elif hours and name not in dead:
+            lived_for[name] = int(hours.group(1))
         if when < start:
             continue
         if what == "Died":
@@ -274,6 +317,17 @@ def build(lines, players, start, end):
         last_ride[name] = more
 
     # Small things worth a line.
+    life, driven, on_the_road = defaultdict(Counter), Counter(), Counter()
+    for line in inside(lines["ClientActionLog"]):
+        m = re.search(r"\] \[\w+\]\[(\w+)\]\[(.*?)\]\[", line)
+        if m and m.group(1) in DAILY_LIFE and m.group(2) in players and playing(m.group(2), line_time(line)):
+            life[m.group(2)][DAILY_LIFE[m.group(1)]] += 1
+    for when, name, _, a, b, out in rides:
+        driven[name] += math.dist(a, b)
+        on_the_road[name] += (out - when) / 60 if math.dist(a, b) >= 150 else 0
+    music, fights = Counter(), defaultdict(set)
+    for name, times in hits.items():
+        fights[name] |= {t // 300 for t in times}
     windows, kills, seen = Counter(), defaultdict(Counter), set()
     shots, moved_items, kills_when, kills_where = Counter(), Counter(), defaultdict(Counter), defaultdict(Counter)
     for line in inside(lines["cmd"]):
@@ -286,9 +340,11 @@ def build(lines, players, start, end):
         if command in NOTES and command != "CompanionDogs.rename":
             seen.add((name, command))
         windows[name] += command == "vehicle.damageWindow"
+        music[name] += command in ("NewMusic.moodInterval", "NewMusic.reportCompletion")
         if command in ("KillCount.kills", "DailyChallengeSystem.reportWeaponKill"):
             kills[name][command] += 1
         if command == "KillCount.kills":
+            fights[name].add(line_time(line) // 300)
             kills_when[name][part_of_day(line_time(line))] += 1
             kills_where[name][place(name, int(m.group(3)), int(m.group(4))) or "somewhere without a name"] += 1
         shots[name] += command == "SWMG.consumeRound"
@@ -298,15 +354,22 @@ def build(lines, players, start, end):
         if m and m.group(1) in players and playing(m.group(1), line_time(line)):
             add(line_time(line), m.group(1), "threw a molotov")
 
-    active = set(track) | {n for n in kills}
+    active = set(track) | {n for n in kills} | set(life)
     for name in active:
         # The two counters disagree a little, so use the lower one.
         killed = min(kills[name][c] for c in ("KillCount.kills", "DailyChallengeSystem.reportWeaponKill"))
+        slots = {t // 300 for t, _, _ in track.get(name, [])}
         facts[players[name]] = {k: v for k, v in {
             "zombies_killed_at_least_about": about(killed),
             "deaths_today": sum(e["who"] == players[name] and e["what"] == "died" for _, e in events),
             "deaths_this_season": season_deaths[name],
-            "time_played": how_long(len({t // 300 for t, _, _ in track.get(name, [])}) * 5),
+            "time_played": how_long(len(slots) * 5),
+            "hardly_any_fighting": len(slots) >= 9 and len(slots & fights[name]) <= len(slots) * 0.15,
+            "time_on_the_road": how_long(on_the_road[name]),
+            "distance_driven": "a very long way" if driven[name] >= 12000 else "a fair way" if driven[name] >= 3000 else "",
+            "listened_to_music": "a lot" if music[name] >= 30 else "some" if music[name] >= 3 else "",
+            "everyday_things_they_did": {what: about(n) for what, n in life[name].most_common(12)},
+            "game_days_this_survivor_has_lasted": lived_for.get(name, 0) // 24,
             "most_kills_when": top(kills_when[name]),
             "most_kills_where": top(kills_where[name]),
             "times_hit_by_zombies": about(len(hits[name])),
