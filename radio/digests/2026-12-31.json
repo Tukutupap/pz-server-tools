@@ -1,0 +1,126 @@
+{
+ "day": "2026-12-31",
+ "weekday": "Thursday",
+ "players": {
+  "The Broom": {
+   "time_played": "a few hours"
+  },
+  "The Cat": {
+   "zombies_killed_at_least_about": 90,
+   "deaths_this_season": 15,
+   "time_played": "a few hours",
+   "most_kills_when": [
+    "morning",
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "somewhere without a name"
+   ],
+   "times_hit_by_zombies": 2,
+   "shots_fired_about": 180,
+   "busy_looting_or_sorting_things": true,
+   "car_windows_broken": 54,
+   "skill_levels_reached": {
+    "Reloading": 2,
+    "Aiming": 1,
+    "Sprinting": 1,
+    "Electricity": 2
+   }
+  },
+  "The Glazier": {
+   "zombies_killed_at_least_about": 90,
+   "deaths_this_season": 5,
+   "time_played": "a good while",
+   "most_kills_when": [
+    "after midnight"
+   ],
+   "most_kills_where": [
+    "West Point"
+   ],
+   "times_hit_by_zombies": 5,
+   "shots_fired_about": 160,
+   "busy_looting_or_sorting_things": true,
+   "skill_levels_reached": {
+    "Maintenance": 1
+   }
+  },
+  "The Shepherd": {
+   "zombies_killed_at_least_about": 100,
+   "deaths_this_season": 1,
+   "time_played": "a few hours",
+   "most_kills_when": [
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "Brandenburg",
+    "somewhere without a name"
+   ],
+   "times_hit_by_zombies": 1,
+   "busy_looting_or_sorting_things": true,
+   "skill_levels_reached": {
+    "Blunt": 3
+   }
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "morning",
+   "who": "The Broom",
+   "what": "was in Rosewood"
+  },
+  {
+   "when": "morning",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "PickUpTruck"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "gave a dog a name"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "petted a dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Shepherd",
+   "what": "petted a dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Shepherd",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "West Point"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Glazier",
+   "what": "was in West Point"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "West Point",
+   "to": "West Point"
+  }
+ ],
+ "time_together": [],
+ "anyone_played": true
+}
