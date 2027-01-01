@@ -79,6 +79,10 @@ class Digest(unittest.TestCase):
         self.assertEqual((me["listened_to_music"], me["hardly_any_fighting"]), ("a lot", True))
         self.assertEqual((me["everyday_things_they_did"], me["game_days_this_survivor_has_lasted"]), ({"read": 2}, 2))
         self.assertIn("fed a dog", [e["what"] for e in out["events_in_order"]])
+        # Logging back in as a dead survivor doesn't bring them back.
+        out = build(cmd=rows, user=[f"{at('01:20:00')} user alice99 died at (1,1,0) (non pvp)."],
+                    PerkLog=[perk("01:30:00", "alice99", 1, 1, "[Login]").replace("d: 5", "d: 50")])
+        self.assertNotIn("game_days_this_survivor_has_lasted", out["players"][ALICE])
 
     def test_only_nicknames_and_no_coordinates(self):
         out = json.dumps(build(

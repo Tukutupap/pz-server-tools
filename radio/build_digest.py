@@ -236,6 +236,7 @@ def build(lines, players, start, end):
 
     # Deaths, new characters, skills.
     skills, season_deaths, lived_for = defaultdict(dict), Counter(), {}
+    dead = set()
     # The player's own game writes PerkLog, so a death is missing there when they quit right away.
     # The server writes the user log, so add the deaths only it has.
     in_perk_log = defaultdict(list)
@@ -256,10 +257,13 @@ def build(lines, players, start, end):
         when = line_time(line)
         season_deaths[name] += what == "Died"
         hours = re.search(r"Hours Survived: (\d+)", what + rest)
-        if hours:
-            lived_for[name] = int(hours.group(1))
+        if what.startswith("Created Player"):
+            dead.discard(name)
         if what == "Died":
+            dead.add(name)      # logging in as a dead survivor still writes their old hours
             lived_for.pop(name, None)
+        elif hours and name not in dead:
+            lived_for[name] = int(hours.group(1))
         if when < start:
             continue
         if what == "Died":

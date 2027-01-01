@@ -12,6 +12,20 @@ Episode 1 (`episodes/2026-12-26.md`) is the tone Vicente approved. When in doubt
 - Graves can be unsure ("I think", "don't ask me how"). Use that for gaps and odd facts.
 - Write for listeners who missed yesterday. Swearing stays mild. No slurs, no real-world politics, nothing sexual.
 
+## What the stories are about
+
+People, not body counts (Vicente, Jan 1: "it's getting old just talking about killing zombies").
+
+- Lead each scene with something a person did, where they went, who or what was with them, or how the day changed for them.
+  Dogs, music, meals, long drives, naps in cars, skills they picked up, old habits, close calls, a life that has lasted a long while.
+- At most one scene per episode may be mainly about fighting. Elsewhere zombies are background: one short mention, or none.
+- At most two kill numbers per episode. Don't give everyone a tally.
+- Go through every field in the fact sheet before choosing, and use the unusual ones first. Something somebody did once is often better than what everybody did.
+- Connect days: people change their habits, go quiet, come back, repeat themselves. `CHARACTERS.md` should remember habits and tastes, not totals.
+- A quiet life is a story too (`hardly_any_fighting`). Graves likes those days best.
+- Drinking and smoking are fine when the facts show them. Warm and dry, never a lecture, and never a guess that someone was drunk or high.
+- "ate or smoked something" and "drank something" don't say what it was. Don't guess; Graves can wonder.
+
 ## Facts
 
 - Every event comes from the day's fact sheet in `digests/`. Mood, sounds and Graves's opinions are invented. Events, deaths, companions and places are not.
@@ -50,7 +64,7 @@ Episode 1 (`episodes/2026-12-26.md`) is the tone Vicente approved. When in doubt
 Two to four short scenes, a few sentences each.
 
 **The count**
-Deaths that day, or another small tally.
+Deaths that day, or another small tally. Anything but kills: windows, dogs, songs, naps.
 
 A sign-off that is a little different every time.
 *This is The Pit Radio. ...kssht...*
@@ -60,7 +74,7 @@ A sign-off that is a little different every time.
 - Nobody played (`anyone_played` is false): no episode, and the number isn't used up.
 - Not everyone needs a scene. Pick the best two or three stories, and mention the rest in passing or not at all.
 - Anyone whose `time_played` is "a few hours" or more gets a real scene, a few sentences long, not a line in passing (Vicente, Dec 28).
-  With few events, build it from how they spent the time: where and when they fought, shots, close calls, looting, drives.
+  With few events, build it from how they spent the time: what they did, where they went, music, dogs, drives, close calls.
 - Rotate who leads, so it isn't the same person every day.
 
 ## Nicknames
