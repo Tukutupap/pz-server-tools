@@ -3,12 +3,17 @@
  "weekday": "Thursday",
  "players": {
   "The Broom": {
-   "time_played": "a few hours"
+   "time_played": "a few hours",
+   "hardly_any_fighting": true,
+   "game_days_this_survivor_has_lasted": 13
   },
   "The Cat": {
    "zombies_killed_at_least_about": 90,
    "deaths_this_season": 15,
    "time_played": "a few hours",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "game_days_this_survivor_has_lasted": 1,
    "most_kills_when": [
     "morning",
     "afternoon"
@@ -29,8 +34,12 @@
   },
   "The Glazier": {
    "zombies_killed_at_least_about": 90,
-   "deaths_this_season": 5,
+   "deaths_today": 1,
+   "deaths_this_season": 7,
    "time_played": "a good while",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "listened_to_music": "a lot",
    "most_kills_when": [
     "after midnight"
    ],
@@ -48,6 +57,7 @@
    "zombies_killed_at_least_about": 100,
    "deaths_this_season": 1,
    "time_played": "a few hours",
+   "game_days_this_survivor_has_lasted": 1,
    "most_kills_when": [
     "afternoon"
    ],
@@ -77,6 +87,11 @@
   {
    "when": "afternoon",
    "who": "The Cat",
+   "what": "fed a dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
    "what": "gave a dog a name"
   },
   {
@@ -88,6 +103,21 @@
    "when": "afternoon",
    "who": "The Shepherd",
    "what": "petted a dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Shepherd",
+   "what": "gave a dog water"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Shepherd",
+   "what": "fed a dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Shepherd",
+   "what": "put a scarf on a dog"
   },
   {
    "when": "afternoon",
@@ -119,6 +149,12 @@
    "vehicle": "92amgeneralM998",
    "from": "West Point",
    "to": "West Point"
+  },
+  {
+   "when": "after midnight",
+   "who": "The Glazier",
+   "what": "died",
+   "where": "West Point"
   }
  ],
  "time_together": [],

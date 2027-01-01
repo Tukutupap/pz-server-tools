@@ -8,6 +8,9 @@
   "The Broom": {
    "zombies_killed_at_least_about": 260,
    "time_played": "most of the day",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "game_days_this_survivor_has_lasted": 9,
    "most_kills_when": [
     "afternoon",
     "late evening",
@@ -29,8 +32,12 @@
   },
   "The Glazier": {
    "zombies_killed_at_least_about": 190,
-   "deaths_this_season": 5,
+   "deaths_this_season": 6,
    "time_played": "a few hours",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "listened_to_music": "a lot",
+   "game_days_this_survivor_has_lasted": 2,
    "most_kills_when": [
     "evening",
     "late evening"
@@ -142,6 +149,11 @@
   {
    "when": "evening",
    "who": "The Broom",
+   "what": "used an oven or a microwave"
+  },
+  {
+   "when": "evening",
+   "who": "The Broom",
    "what": "got into a vehicle",
    "vehicle": "89defender110",
    "from": "Rosewood",
@@ -183,6 +195,11 @@
   {
    "when": "late evening",
    "who": "The Shepherd",
+   "what": "gave a dog water"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
    "what": "was in Brandenburg"
   },
   {
@@ -212,6 +229,11 @@
     "The Shepherd"
    ],
    "from": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "fed a dog"
   }
  ],
  "time_together": [

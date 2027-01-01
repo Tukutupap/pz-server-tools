@@ -18,6 +18,8 @@
    "deaths_today": 1,
    "deaths_this_season": 10,
    "time_played": "a few hours",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
    "most_kills_when": [
     "evening"
    ],
@@ -34,6 +36,7 @@
   "The Broom": {
    "zombies_killed_at_least_about": 180,
    "time_played": "most of the day",
+   "game_days_this_survivor_has_lasted": 5,
    "most_kills_when": [
     "late evening",
     "evening"
@@ -47,13 +50,17 @@
   "The Cat": {
    "deaths_this_season": 13,
    "time_played": "a good while",
+   "hardly_any_fighting": true,
    "busy_looting_or_sorting_things": true
   },
   "The Glazier": {
    "zombies_killed_at_least_about": 450,
    "deaths_today": 2,
-   "deaths_this_season": 5,
+   "deaths_this_season": 6,
    "time_played": "most of the day",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "listened_to_music": "some",
    "most_kills_when": [
     "late evening",
     "afternoon",
@@ -78,6 +85,9 @@
    "zombies_killed_at_least_about": 110,
    "deaths_this_season": 5,
    "time_played": "a few hours",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a fair way",
+   "game_days_this_survivor_has_lasted": 3,
    "most_kills_when": [
     "evening"
    ],
@@ -279,6 +289,16 @@
    "who": "The Shepherd",
    "what": "woke up as a new survivor",
    "where": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "gave a dog water"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "fed a dog"
   },
   {
    "when": "late evening",
