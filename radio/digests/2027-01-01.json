@@ -1,0 +1,684 @@
+{
+ "day": "2027-01-01",
+ "weekday": "Friday",
+ "players": {
+  "Newcomer 2": {
+   "time_played": "a good while",
+   "hardly_any_fighting": true,
+   "time_on_the_road": "a good while",
+   "distance_driven": "a fair way",
+   "listened_to_music": "some",
+   "game_days_this_survivor_has_lasted": 1
+  },
+  "Newcomer 4": {
+   "zombies_killed_at_least_about": 8,
+   "deaths_today": 1,
+   "deaths_this_season": 1,
+   "time_played": "a short while",
+   "most_kills_when": [
+    "evening"
+   ],
+   "most_kills_where": [
+    "Fallas Lake"
+   ],
+   "times_hit_by_zombies": 9
+  },
+  "Newcomer 5": {
+   "deaths_today": 1,
+   "deaths_this_season": 1,
+   "time_played": "a short while",
+   "times_hit_by_zombies": 6
+  },
+  "The Boomerang": {
+   "zombies_killed_at_least_about": 400,
+   "deaths_this_season": 10,
+   "time_played": "a few hours",
+   "time_on_the_road": "a good while",
+   "distance_driven": "a very long way",
+   "listened_to_music": "some",
+   "game_days_this_survivor_has_lasted": 1,
+   "most_kills_when": [
+    "morning",
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "somewhere without a name"
+   ],
+   "shots_fired_about": 450,
+   "busy_looting_or_sorting_things": true,
+   "skill_levels_reached": {
+    "Reloading": 3,
+    "Aiming": 1,
+    "Sprinting": 1
+   }
+  },
+  "The Cat": {
+   "zombies_killed_at_least_about": 350,
+   "deaths_today": 1,
+   "deaths_this_season": 16,
+   "time_played": "most of the day",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a very long way",
+   "listened_to_music": "some",
+   "most_kills_when": [
+    "morning"
+   ],
+   "most_kills_where": [
+    "somewhere without a name"
+   ],
+   "times_hit_by_zombies": 2,
+   "shots_fired_about": 600,
+   "busy_looting_or_sorting_things": true,
+   "car_windows_broken": 15,
+   "skill_levels_reached": {
+    "Reloading": 4,
+    "Aiming": 2,
+    "Sprinting": 2
+   }
+  },
+  "The Glazier": {
+   "zombies_killed_at_least_about": 450,
+   "deaths_today": 2,
+   "deaths_this_season": 9,
+   "time_played": "most of the day",
+   "time_on_the_road": "a good while",
+   "distance_driven": "a very long way",
+   "listened_to_music": "a lot",
+   "most_kills_when": [
+    "evening",
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "Crossroads Mall",
+    "West Point"
+   ],
+   "times_hit_by_zombies": 5,
+   "shots_fired_about": 2100,
+   "busy_looting_or_sorting_things": true,
+   "car_windows_broken": 48,
+   "skill_levels_reached": {
+    "Reloading": 5,
+    "Aiming": 4
+   }
+  },
+  "The Hammer": {
+   "zombies_killed_at_least_about": 350,
+   "deaths_this_season": 5,
+   "time_played": "a few hours",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a very long way",
+   "listened_to_music": "a lot",
+   "game_days_this_survivor_has_lasted": 3,
+   "most_kills_when": [
+    "afternoon"
+   ],
+   "most_kills_where": [
+    "somewhere without a name",
+    "Irvington"
+   ],
+   "times_hit_by_zombies": 6,
+   "shots_fired_about": 90,
+   "busy_looting_or_sorting_things": true,
+   "car_windows_broken": 19,
+   "skill_levels_reached": {
+    "Nimble": 1,
+    "Aiming": 4
+   }
+  },
+  "The Shepherd": {
+   "zombies_killed_at_least_about": 80,
+   "deaths_this_season": 1,
+   "time_played": "a few hours",
+   "time_on_the_road": "a short while",
+   "distance_driven": "a very long way",
+   "listened_to_music": "a lot",
+   "game_days_this_survivor_has_lasted": 1,
+   "most_kills_when": [
+    "evening"
+   ],
+   "most_kills_where": [
+    "Crossroads Mall"
+   ],
+   "times_hit_by_zombies": 1,
+   "skill_levels_reached": {
+    "Maintenance": 1
+   }
+  }
+ },
+ "events_in_order": [
+  {
+   "when": "morning",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "PickUpTruck",
+   "with": [
+    "The Cat"
+   ]
+  },
+  {
+   "when": "morning",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "PickUpTruck",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "morning",
+   "who": "The Cat",
+   "what": "had their dog take down a zombie"
+  },
+  {
+   "when": "morning",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "StepVan",
+   "with": [
+    "The Cat"
+   ]
+  },
+  {
+   "when": "morning",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "StepVan",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "morning",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "PickUpTruck"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "gave a dog water"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "StepVan"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "93fordF150"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "treated a hurt dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "StepVan",
+   "to": "Muldraugh"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "93fordF150",
+   "to": "Muldraugh"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Boomerang",
+   "what": "was in Muldraugh",
+   "with": [
+    "The Cat"
+   ]
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "was in Muldraugh",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "afternoon",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "96lancerEVOlhd",
+   "from": "Muldraugh",
+   "to": "Muldraugh"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "93fordF350CCflatBed",
+   "from": "Muldraugh",
+   "to": "Muldraugh"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "96lancerEVOlhd",
+   "from": "Muldraugh"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "93fordF350CCflatBed",
+   "from": "Muldraugh"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "93fordF350CCflatBed"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "96lancerEVOlhd",
+   "with": [
+    "The Cat"
+   ]
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "93fordF350CCflatBed",
+   "to": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "got into a vehicle",
+   "vehicle": "96lancerEVOlhd",
+   "with": [
+    "The Boomerang"
+   ],
+   "from": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "CarNormal"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "was in Irvington"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "from": "Irvington",
+   "to": "Irvington"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "CarNormal",
+   "to": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "was in Louisville",
+   "with": [
+    "The Boomerang"
+   ]
+  },
+  {
+   "when": "afternoon",
+   "who": "The Cat",
+   "what": "died",
+   "where": "Louisville",
+   "with": [
+    "The Boomerang"
+   ],
+   "game_hours_lived": 49
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "was in West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Boomerang",
+   "what": "got into a vehicle",
+   "vehicle": "96lancerEVOlhd"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon",
+   "from": "Irvington"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "died",
+   "where": "West Point",
+   "game_hours_lived": 7
+  },
+  {
+   "when": "afternoon",
+   "who": "The Glazier",
+   "what": "woke up as a new survivor"
+  },
+  {
+   "when": "afternoon",
+   "who": "Newcomer 2",
+   "what": "was in West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "Newcomer 2",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "West Point"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "fed a dog"
+  },
+  {
+   "when": "afternoon",
+   "who": "The Hammer",
+   "what": "got into a vehicle",
+   "vehicle": "49powerWagon"
+  },
+  {
+   "when": "afternoon",
+   "who": "Newcomer 2",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 2",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 2",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "was in Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "was in Brandenburg",
+   "with": [
+    "The Glazier"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Shepherd"
+   ],
+   "from": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Glazier"
+   ],
+   "from": "Brandenburg"
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 4",
+   "what": "was in Fallas Lake"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Shepherd"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Glazier"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 5",
+   "what": "was in Fallas Lake"
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 4",
+   "what": "died",
+   "where": "Fallas Lake",
+   "with": [
+    "Newcomer 5"
+   ],
+   "game_hours_lived": 1
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 4",
+   "what": "woke up as a new survivor",
+   "where": "Fallas Lake"
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 5",
+   "what": "died",
+   "where": "Fallas Lake",
+   "with": [
+    "Newcomer 4"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "Newcomer 5",
+   "what": "woke up as a new survivor",
+   "where": "Fallas Lake"
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Shepherd"
+   ],
+   "to": "Crossroads Mall"
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Glazier"
+   ],
+   "to": "Crossroads Mall"
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "was in Crossroads Mall",
+   "with": [
+    "The Glazier"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Glazier",
+   "what": "was in Crossroads Mall",
+   "with": [
+    "The Shepherd"
+   ]
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "gave a dog water"
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "fed a dog"
+  },
+  {
+   "when": "evening",
+   "who": "The Shepherd",
+   "what": "petted a dog"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Shepherd"
+   ],
+   "from": "Crossroads Mall"
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Glazier"
+   ],
+   "from": "Crossroads Mall",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "with": [
+    "The Shepherd"
+   ],
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "was in Brandenburg",
+   "with": [
+    "The Shepherd"
+   ]
+  },
+  {
+   "when": "late evening",
+   "who": "The Shepherd",
+   "what": "was in Brandenburg",
+   "with": [
+    "The Glazier"
+   ]
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "got into a vehicle",
+   "vehicle": "92amgeneralM998",
+   "from": "Brandenburg",
+   "to": "Brandenburg"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "took a dose of albumin, a lab medicine used with the zombie vaccine"
+  },
+  {
+   "when": "late evening",
+   "who": "The Glazier",
+   "what": "died",
+   "where": "Brandenburg",
+   "killed_by": "The Shepherd",
+   "game_hours_lived": 109
+  },
+  {
+   "when": "after midnight",
+   "who": "The Glazier",
+   "what": "woke up as a new survivor",
+   "where": "Brandenburg"
+  }
+ ],
+ "time_together": [
+  {
+   "who": [
+    "The Boomerang",
+    "The Cat"
+   ],
+   "how_long": "a good while"
+  },
+  {
+   "who": [
+    "The Glazier",
+    "The Shepherd"
+   ],
+   "how_long": "a good while"
+  }
+ ],
+ "anyone_played": true
+}
